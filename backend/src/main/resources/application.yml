@@ -25,18 +25,6 @@ spring:
     multipart:
       max-file-size: 8MB
       max-request-size: 9MB
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    consumer:
-      auto-offset-reset: earliest
-      enable-auto-commit: false
-    listener:
-      ack-mode: record
-    producer:
-      acks: all
-      properties:
-        enable.idempotence: true
-        max.block.ms: 5000
   ai:
     chat:
       client:
@@ -89,7 +77,7 @@ finguard:
   show-local-login-credentials: ${SHOW_LOCAL_LOGIN_CREDENTIALS:false}
 
 # What this does: Configures the Spring Boot runtime and management endpoints.
-# How it works: Environment-backed properties configure PostgreSQL, Hibernate, Kafka, chat and JWT credentials. Management settings expose health and metrics and enable latency histograms.
+# How it works: Environment-backed properties configure PostgreSQL, Hibernate, chat and JWT credentials. Management settings expose health and metrics and enable latency histograms.
 
 # Why this file is needed: The backend needs centrally managed settings for its database, broker, models and metrics.
 

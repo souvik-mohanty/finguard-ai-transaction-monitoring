@@ -80,7 +80,7 @@ class RedisConfiguration {
 // Transaction ingestion and case persistence continue to use PostgreSQL.
 // The Redis client is available for features that explicitly need Redis.
 // Adding this connection does not change how the existing workflows
-// calculate scores, forward Kafka messages, or retrieve policy evidence.
+// calculate scores, run database jobs, or retrieve policy evidence.
 // Health checks report a configured dependency failure to operators.
 // A deployment should choose deliberately which checks gate traffic.
 //

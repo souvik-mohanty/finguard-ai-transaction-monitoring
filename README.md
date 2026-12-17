@@ -50,7 +50,7 @@ From `D:\Project\FinGuard Ai`, run:
 .\run.cmd
 ```
 
-The launcher starts PostgreSQL with pgvector, Kafka, PDF retrieval, Ollama with `qwen2.5:3b`, Spring Boot, the React dashboard, Prometheus, and Grafana. Open `http://127.0.0.1:5173`. Use `admin@example.test` and the generated `password` in `.runtime/credentials.json`. Grafana uses `admin` and the `grafanaPassword` in that file.
+The launcher starts PostgreSQL with pgvector, PDF retrieval, Ollama with `qwen2.5:3b`, Spring Boot, the React dashboard, Prometheus, and Grafana. Open `http://127.0.0.1:5173`. Use `admin@example.test` and the generated `password` in `.runtime/credentials.json`. Grafana uses `admin` and the `grafanaPassword` in that file.
 
 Use `.\run.cmd start -LocalDatabase -Chat fixture` for the deterministic interview demo, even when a Neon profile is present. Use `-Chat none` for evidence-only mode. Stop an existing stack before changing these options. Fixture mode uses a scripted local provider and can simulate a transient provider failure for a synthetic test amount.
 
@@ -94,7 +94,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Open `http://localhost:5173`. API health is at `http://localhost:8081/actuator/health`. To start Prometheus and Grafana, set `GRAFANA_PASSWORD` and run `docker compose --profile monitoring up -d`. Local dashboards run on ports 9090 and 3000 respectively. The stack uses single-node Kafka and binds published ports to loopback.
+Open `http://localhost:5173`. API health is at `http://localhost:8081/actuator/health`. To start Prometheus and Grafana, set `GRAFANA_PASSWORD` and run `docker compose --profile monitoring up -d`. Local dashboards run on ports 9090 and 3000 respectively. PostgreSQL stores the scoring and case creation jobs. Published ports bind to loopback.
 
 For hosted Investigator and Critic output set `CHAT_PROVIDER=openai`, `LLM_ALLOW_REMOTE=true`, `LLM_API_KEY`, and `LLM_MODEL` before starting the backend. Remote chat requires an HTTPS base URL. The default evidence-only mode gathers evidence and opens a manual review without chat. Set `INVESTIGATION_POLICY_SCOPE` to the exact policy scope approved for an investigation deployment. See [LLM security](docs/llm-security.md) for the model data contract and deployment controls. Remove the bootstrap password from subsequent runtime configuration after provisioning the administrator.
 

@@ -23,7 +23,21 @@ def evaluate(url, transaction_ids, token):
     if metadata["data"] != "synthetic" or metadata["features"] != FEATURES:
         # Rebuild the Python reference so both scorers receive equivalent inputs.
         raise ValueError("This reference is for the bundled synthetic training contract")
-    rows = [get(f"/anomaly/results/{tx}") for tx in transaction_ids]
+    # Persisted features are available in the administrator's score collection.
+    remaining = set(transaction_ids)
+    by_id = {}
+    page = 0
+    while remaining:
+        batch = get(f"/anomaly/results?page={page}")
+        if not batch:
+            raise ValueError(f"Missing persisted scores for {', '.join(sorted(remaining))}")
+        for row in batch:
+            tx = row["transaction_id"]
+            if tx in remaining:
+                by_id[tx] = row
+                remaining.remove(tx)
+        page += 1
+    rows = [by_id[tx] for tx in transaction_ids]
     if any(row["model_version"] != metadata["version"] for row in rows):
         raise ValueError("Choose scores from the currently active model version")
 

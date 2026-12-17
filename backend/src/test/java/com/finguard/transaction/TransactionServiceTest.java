@@ -22,7 +22,7 @@ class TransactionServiceTest {
     // Use test doubles for infrastructure so this suite targets service rules.
     @Mock private TransactionRepository transactions;
     @Mock private AccountRepository accounts;
-    @Mock private com.finguard.monitoring.Outbox outbox;
+    @Mock private com.finguard.monitoring.JobQueue jobs;
     @InjectMocks private TransactionService service;
 
     private final UUID accountId = UUID.randomUUID();
@@ -34,7 +34,7 @@ class TransactionServiceTest {
     @Test
     void createsRecordedTransactionWithExactAmount() {
         when(accounts.existsById(accountId)).thenReturn(true);
-        when(transactions.save(any(FinancialTransaction.class))).thenAnswer(call -> call.getArgument(0));
+        when(transactions.saveAndFlush(any(FinancialTransaction.class))).thenAnswer(call -> call.getArgument(0));
 
         var result = service.create(accountId, details);
 
@@ -100,7 +100,7 @@ class TransactionServiceTest {
 // How the file fits into FinGuard
 // JUnit and Mockito create controlled account and
 // transaction scenarios and assert the service results
-// and repository or outbox interactions.
+// and repository or jobs interactions.
 //
 // Why the boundary exists
 // Core transaction rules need quick regression tests
@@ -149,7 +149,7 @@ class TransactionServiceTest {
 
 
 // What this does: Checks key transaction-service behaviors without a running server.
-// How it works: JUnit and Mockito create controlled account and transaction scenarios and assert the service results and repository or outbox interactions.
+// How it works: JUnit and Mockito create controlled account and transaction scenarios and assert the service results and repository or jobs interactions.
 
 // Why this file is needed: Core transaction rules need quick regression tests without starting a database.
 

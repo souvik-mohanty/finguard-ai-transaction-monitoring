@@ -4,23 +4,22 @@
 flowchart LR
     UI[React workspace] --> API[Spring Boot REST and JWT]
     API --> DB[(PostgreSQL and pgvector)]
-    DB --> Outbox[Transactional outbox]
-    Outbox --> Kafka[Kafka]
-    Kafka --> Scoring[Java ONNX scoring]
-    Scoring --> DB
-    Kafka --> Queue[Case scheduler]
-    Queue --> DB
+    DB --> Jobs[PostgreSQL scoring and case jobs]
+    Jobs --> Scoring[Java ONNX scoring]
+    Scoring --> Jobs
+    Jobs --> Cases[Case creation]
+    Cases --> DB
     DB --> Worker[Independent investigation worker]
     Worker --> Graph[Bounded PostgreSQL graph]
     Worker --> Retrieval[Vector search and full-text RRF]
     Retrieval --> Models[MiniLM embedding and cross-encoder]
     Worker --> AI[Optional Spring AI investigator and critic]
     Worker --> DB
-    UI --> Audit[Auditor decisions]
+    UI --> Audit[Platform admin decisions]
     Audit --> DB
 ```
 
-Transaction creation and its outbox event commit together. Delivery is at least once. Scoring locks the transaction and persists one result per transaction. The investigation scheduler uses a separate Kafka consumer and a unique case per score. The worker claims persisted cases with a lease, records state transitions, and releases the database transaction before calling the retrieval or chat providers. Failures retry before the case moves to manual review. Topic consumers retry and publish failed records to partition-matched dead-letter topics.
+Transaction creation and its scoring job commit together. The job worker claims due rows with PostgreSQL FOR UPDATE SKIP LOCKED. Expired claims can be recovered. Scoring locks the transaction and persists one ONNX result. A high-risk result queues case creation in the same commit. The job worker commits completion with the result or case, and each job gets up to four failed attempts with backoff. Exhausted jobs remain in PostgreSQL for inspection. The separate investigation worker retains its existing lease and retry policy and runs retrieval or chat outside the database transaction.
 
 Document versions keep independent chunks, SHA-256 hashes, page metadata, scope, and effective date. Retrieval offers PostgreSQL full-text search, exact cosine distance, reciprocal rank fusion, and cross-encoder reranking. Exact search is adequate for the demo corpus. Evaluate HNSW against held-out queries before changing the index strategy. PDF ingestion requires extractable text.
 
@@ -48,4 +47,4 @@ The provider sees case-local citation aliases and an allowlisted evidence projec
 
 ## Operations
 
-Grafana charts HTTP p50/p95, Kafka consumer maximum partition lag, scoring throughput by risk, investigation attempt p95 by outcome, and provider-reported chat tokens. Kafka's client lag uses the consumer's current position. Investigation timing covers one claimed attempt, excluding queue wait and human review. Request histogram percentiles are estimates. The chat token series depends on provider usage metadata and appears after a chat call.
+Grafana charts HTTP p50/p95, PostgreSQL pending and failed job counts, scoring throughput by risk, investigation attempt p95 by outcome, and provider-reported chat tokens. Investigation timing covers one claimed attempt, excluding queue wait and human review. Request histogram percentiles are estimates. The chat token series depends on provider usage metadata and appears after a chat call.

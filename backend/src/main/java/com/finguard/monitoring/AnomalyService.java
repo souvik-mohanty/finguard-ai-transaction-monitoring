@@ -13,15 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 class AnomalyService {
     private final JdbcTemplate db;
     private final ModelScorer model;
-    private final Outbox outbox;
+    private final JobQueue jobs;
     private final ObjectMapper json;
     private final MeterRegistry metrics;
 
-    AnomalyService(JdbcTemplate db, ModelScorer model, Outbox outbox, ObjectMapper json,
+    AnomalyService(JdbcTemplate db, ModelScorer model, JobQueue jobs, ObjectMapper json,
                    MeterRegistry metrics) {
         this.db = db;
         this.model = model;
-        this.outbox = outbox;
+        this.jobs = jobs;
         this.json = json;
         this.metrics = metrics;
     }
@@ -67,7 +67,7 @@ class AnomalyService {
             insert into anomaly_results(transaction_id,score,risk,model_version,features)
             values (?,?,?,?,cast(? as jsonb))
             """, id, value, risk, model.version(), json.valueToTree(values).toString());
-        if (risk.equals("HIGH")) outbox.add("anomaly-detected", id);
+        if (risk.equals("HIGH")) jobs.add(JobQueue.Type.OPEN_CASE, id);
         metrics.counter("finguard.transactions.scored", "risk", risk).increment();
         return db.queryForMap("select * from anomaly_results where transaction_id=?", id);
     }
@@ -87,7 +87,7 @@ class AnomalyService {
 // It locks the transaction, checks for an existing
 // result, derives the eight features from earlier
 // account activity, and records the ONNX score and any
-// high-risk outbox event together.
+// high-risk jobs event together.
 //
 // Why the boundary exists
 // The scorer needs a stable set of inputs and a single
@@ -138,7 +138,7 @@ class AnomalyService {
 
 
 // What this does: Calculates and persists the anomaly result for a recorded transfer.
-// How it works: It locks the transaction, checks for an existing result, derives the eight features from earlier account activity, and records the ONNX score and any high-risk outbox event together.
+// How it works: It locks the transaction, checks for an existing result, derives the eight features from earlier account activity, and records the ONNX score and any high-risk investigation job together.
 
 // Why this file is needed: The scorer needs a stable set of inputs and a single persisted result per transaction.
 

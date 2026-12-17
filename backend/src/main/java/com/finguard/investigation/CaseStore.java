@@ -1,7 +1,6 @@
 package com.finguard.investigation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finguard.monitoring.Outbox;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,12 +13,10 @@ class CaseStore {
     // Carry the case identifier and lease token through worker stages.
     record Job(UUID id, UUID transactionId, UUID lease, int attempts) {}
     private final JdbcTemplate db;
-    private final Outbox outbox;
     private final ObjectMapper json;
 
-    CaseStore(JdbcTemplate db, Outbox outbox, ObjectMapper json) {
+    CaseStore(JdbcTemplate db, ObjectMapper json) {
         this.db = db;
-        this.outbox = outbox;
         this.json = json;
     }
 
@@ -38,7 +35,6 @@ class CaseStore {
             return db.queryForObject("select id from investigations where transaction_id=?", UUID.class, transaction);
         }
         history(id, null, "CREATED", null);
-        outbox.add("investigation-requested", id);
         return id;
     }
 
@@ -73,7 +69,6 @@ class CaseStore {
             update investigations set status=?,report=cast(? as jsonb),lease=null,updated_at=now() where id=? and lease=?
             """, status, json.valueToTree(report).toString(), job.id(), job.lease()));
         history(job.id(), null, status, null);
-        outbox.add("investigation-completed", job.id());
     }
 
     @Transactional
@@ -84,7 +79,6 @@ class CaseStore {
             where id=? and lease=?
             """, state, job.id(), job.lease()) == 0) return;
         history(job.id(), null, state, "Investigation processing failed");
-        outbox.add("investigation-failed", job.id());
     }
 
     @Transactional
@@ -150,7 +144,6 @@ class CaseStore {
 // Transactional SQL creates one case per scored
 // transaction, claims due jobs with skip-locked rows and
 // lease tokens, and commits state changes alongside
-// history and any resulting outbox event.
 //
 // Why the boundary exists
 // Investigations need persistent state, restart-safe job
@@ -200,7 +193,6 @@ class CaseStore {
 
 
 // What this does: Persists investigation state, reports and review history.
-// How it works: Transactional SQL creates one case per scored transaction, claims due jobs with skip-locked rows and lease tokens, and commits state changes alongside history and any resulting outbox event.
 
 // Why this file is needed: Investigations need persistent state, restart-safe job ownership and audit history.
 

@@ -2,7 +2,7 @@ package com.finguard.transaction;
 
 import com.finguard.account.Account;
 import com.finguard.account.AccountRepository;
-import com.finguard.monitoring.Outbox;
+import com.finguard.monitoring.JobQueue;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Currency;
@@ -36,10 +36,10 @@ class TransactionService {
     private final TransactionRepository transactions;
     private final AccountRepository accounts;
 
-    private final Outbox outbox;
+    private final JobQueue jobs;
 
-    TransactionService(TransactionRepository transactions, AccountRepository accounts, Outbox outbox) {
-        this.outbox = outbox;
+    TransactionService(TransactionRepository transactions, AccountRepository accounts, JobQueue jobs) {
+        this.jobs = jobs;
         this.transactions = transactions;
         this.accounts = accounts;
     }
@@ -75,9 +75,9 @@ class TransactionService {
     }
 
     private View saveAndQueue(FinancialTransaction transaction) {
-        transaction = transactions.save(transaction);
-        // The transaction and its event intent share the same database transaction.
-        outbox.add("transaction-created", transaction.id());
+        // The JDBC job insert immediately checks its foreign key against the JPA row.
+        transaction = transactions.saveAndFlush(transaction);
+        jobs.add(JobQueue.Type.SCORE, transaction.id());
         return View.from(transaction);
     }
 
@@ -197,7 +197,7 @@ class TransactionService {
 //
 // How the file fits into FinGuard
 // It validates reference data, commits transaction
-// intake with its outbox entry, constructs paginated
+// intake with its scoring job, constructs paginated
 // filters and locks transaction rows before applying
 // edits or voiding.
 //
@@ -207,13 +207,13 @@ class TransactionService {
 //
 // Execution and data flow
 // The service validates transfer rules and uses JPA to
-// read or write transactions. It coordinates the outbox
+// read or write transactions. It coordinates the job queue
 // write on creation, query predicates for listing and
 // lifecycle checks before changing an existing record.
 //
 // Design reasoning and trade-offs
 // Database work that must succeed together belongs in
-// the same transaction. Kafka publishing occurs later,
+// the same transaction. A PostgreSQL worker claims the job later,
 // so API success does not mean scoring has finished.
 //
 // First place to read
@@ -247,7 +247,7 @@ class TransactionService {
 
 
 // What this does: Enforces transaction recording and modification rules.
-// How it works: It validates reference data, commits transaction intake with its outbox entry, constructs paginated filters and locks transaction rows before applying edits or voiding.
+// How it works: It validates reference data, commits transaction intake with its scoring job, constructs paginated filters and locks transaction rows before applying edits or voiding.
 
 // Why this file is needed: Transaction rules, persistence and event creation need a shared transaction boundary.
 

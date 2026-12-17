@@ -12,7 +12,7 @@ Implementation and build files include a technical overview of at least 50 lines
 | [package-lock.json](../frontend/package-lock.json) | Records the resolved frontend dependency tree. | npm uses pinned package versions and integrity data to reproduce installations with `npm ci`. |
 | [tsconfig.json](../frontend/tsconfig.json) | Defines TypeScript rules for the React source. | Uses strict checking, React JSX, ES2022 targets and bundler-style resolution. TypeScript checks types without producing the app bundle. |
 | [settings.json](../.vscode/settings.json) | Supplies workspace settings for the editor. | VS Code and installed extensions read the checked-in settings when the workspace opens. |
-| [finguard.json](../infrastructure/grafana/dashboards/finguard.json) | Defines the FinGuard operations dashboard. | Grafana provisions panels that query Prometheus for availability, API and worker latency, scoring activity, Kafka lag, chat token usage and runtime health. |
+| [finguard.json](../infrastructure/grafana/dashboards/finguard.json) | Defines the FinGuard operations dashboard. | Grafana provisions panels that query Prometheus for availability, API and worker latency, scoring activity, database job counts, chat token usage and runtime health. |
 | [critic-golden.jsonl](critic-golden.jsonl) | Labels examples for the critic evaluation. | Each line contains a supported or unsupported example with a summary, claims and cited evidence. |
 | [retrieval-golden.jsonl](retrieval-golden.jsonl) | Provides the single-policy retrieval smoke cases. | Each line pairs a query with expected evidence identified by policy title and page. |
 | [retrieval-benchmark.jsonl](retrieval-benchmark.jsonl) | Defines labelled queries for the multi-document benchmark. | Query records supply scope and date filters and expected title, version and page combinations for ranking measurements. |
@@ -65,13 +65,13 @@ Tooling installed by the editor, including the modernization hooks under `.githu
 - V1 defines user, account and transaction records with durable keys and relationships.
 - V2 enables pgvector and adds the event outbox, anomaly results, evidence and investigations.
 - V3 adds beneficiary and location fields used in scoring and graph retrieval.
-- A submitted payment and its outbox event are committed together in PostgreSQL.
-- A scheduled publisher selects pending rows and sends events to Kafka.
-- A broker acknowledgment precedes the database mark that the event was published.
-- An acknowledgment followed by a database failure can still cause a repeated delivery.
-- Consumers therefore deduplicate the database effects they create.
-- A Kafka record key controls ordering within its assigned partition.
-- Investigation scheduling has its own consumer group so it can progress independently of scoring.
+- A submitted payment and its scoring job commit together in PostgreSQL.
+- A worker claims due jobs with FOR UPDATE SKIP LOCKED.
+- Job completion commits with the score or investigation case.
+- Interrupted work can be reclaimed after its lease expires. A competing worker validates the current lease before writing.
+- Unique transaction keys protect against duplicate scores and cases.
+- Jobs are selected by availability and ID.
+- Investigation report generation has its own scheduler so chat and retrieval calls do not stall scoring.
 
 ### Feature computation and inference
 
@@ -86,7 +86,7 @@ Tooling installed by the editor, including the modernization hooks under `.githu
 - The training pipeline exports its preprocessing and estimator together as ONNX.
 - Startup verifies the model digest and feature contract before creating the runtime session.
 - Scoring stores the model version and feature values alongside the result.
-- A high-risk result records another outbox event so the case scheduler can pick it up.
+- A high-risk result queues case creation in the same database transaction.
 
 ### Evidence retrieval and investigation
 

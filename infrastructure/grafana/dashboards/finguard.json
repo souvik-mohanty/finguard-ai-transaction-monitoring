@@ -127,7 +127,7 @@
     },
     {
       "id": 6,
-      "title": "Kafka consumer maximum partition lag",
+      "title": "PostgreSQL job queue",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -147,8 +147,13 @@
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "{{client_id}}",
-          "expr": "kafka_consumer_fetch_manager_records_lag_max"
+          "legendFormat": "pending {{type}}",
+          "expr": "finguard_jobs_pending"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "failed {{type}}",
+          "expr": "finguard_jobs_failed"
         }
       ]
     },

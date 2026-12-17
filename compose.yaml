@@ -12,31 +12,6 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
-  kafka:
-    image: apache/kafka:4.1.1
-    ports: ["127.0.0.1:9092:9092"]
-    environment:
-      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
-      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,HOST://:9092
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,HOST://localhost:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
-    volumes: [kafka_data:/tmp/kraft-combined-logs]
-    healthcheck:
-      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:29092", "--list"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
   retrieval:
     build: ./ml/retrieval
     environment:
@@ -53,13 +28,11 @@ services:
       dockerfile: backend/Dockerfile
     depends_on:
       postgres: {condition: service_healthy}
-      kafka: {condition: service_healthy}
       retrieval: {condition: service_healthy}
     environment:
       DB_HOST: postgres
       REDIS_URL:
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
-      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       RETRIEVAL_URL: http://retrieval:8090
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
@@ -94,12 +67,11 @@ services:
     ports: ["127.0.0.1:3000:3000"]
 volumes:
   postgres_data:
-  kafka_data:
   retrieval_models:
   grafana_data:
 
 # What this does: Defines the containerized stack and its optional monitoring services.
-# How it works: Compose wires PostgreSQL, Kafka, retrieval, backend and frontend with service names, health checks, volumes and local ports. A monitoring profile adds Prometheus and Grafana.
+# How it works: Compose wires PostgreSQL, retrieval, backend and frontend with service names, health checks, volumes and local ports. A monitoring profile adds Prometheus and Grafana.
 
 # Why this file is needed: Deployment needs one definition of the services, their startup dependencies and their storage.
 

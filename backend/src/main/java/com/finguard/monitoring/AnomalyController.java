@@ -1,6 +1,5 @@
 package com.finguard.monitoring;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
@@ -9,7 +8,6 @@ import java.time.Instant;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -29,22 +27,14 @@ class AnomalyController {
     private final JdbcTemplate db;
     private final AnomalyService scoring;
     private final ModelScorer model;
-    private final Outbox outbox;
 
-    AnomalyController(JdbcTemplate db, AnomalyService scoring, ModelScorer model, Outbox outbox) {
+    AnomalyController(JdbcTemplate db, AnomalyService scoring, ModelScorer model) {
         this.db = db;
         this.scoring = scoring;
         this.model = model;
-        this.outbox = outbox;
     }
 
-    // This path scores a transaction after its creation event reaches Kafka.
-    @KafkaListener(topics = "transaction-created", groupId = "finguard-scoring")
-    void consume(String payload) throws JsonProcessingException {
-        scoring.score(outbox.parse(payload).aggregateId());
-    }
-
-    // The manual scoring endpoint delegates to the same service as the listener.
+    // The manual scoring endpoint delegates to the same service as the job worker.
     @PostMapping("/anomaly/score")
     Object score(@Valid @RequestBody ScoreRequest request) { return scoring.score(request.transactionId()); }
 
@@ -92,11 +82,10 @@ class AnomalyController {
 //
 // Responsibility
 // Exposes score results and receives transaction-created
-// Kafka events.
+// database queue events.
 //
 // How the file fits into FinGuard
-// The listener validates the event through the outbox
-// parser and calls scoring. The REST endpoints allow an
+// The PostgreSQL job worker invokes the scoring service for automatic scoring. The REST endpoints allow an
 // administrator to trigger scoring and clients to query
 // results or model metadata.
 //
@@ -105,19 +94,19 @@ class AnomalyController {
 // anomaly scores and model details.
 //
 // Execution and data flow
-// This file connects Kafka intake and HTTP score APIs to
+// This file connects database queue intake and HTTP score APIs to
 // AnomalyService. GET endpoints read persisted results
 // and the model-info route describes the active model.
 // Page bounds protect collection queries.
 //
 // Design reasoning and trade-offs
 // A shared scoring service gives manual and
-// broker-triggered requests the same duplicate, locking
+// queue-triggered requests the same duplicate, locking
 // and state checks.
 //
 // First place to read
 // This path scores a transaction after its creation
-// event reaches Kafka.
+// event reaches database queue.
 //
 // Second place to read
 // The manual scoring endpoint delegates to the same
@@ -146,8 +135,8 @@ class AnomalyController {
 //
 
 
-// What this does: Exposes score results and receives transaction-created Kafka events.
-// How it works: The listener validates the event through the outbox parser and calls scoring. The REST endpoints allow an administrator to trigger scoring and clients to query results or model metadata.
+// What this does: Exposes score results and receives transaction-created database queue events.
+// How it works: The REST endpoints allow an administrator to trigger scoring and clients to query results or model metadata.
 
 // Why this file is needed: The dashboard and test tools need access to saved anomaly scores and model details.
 

@@ -96,7 +96,7 @@ if ($Action -eq 'stop') {
     exit
 }
 if ($Action -eq 'status') {
-    foreach ($name in 'kafka','ollama','chat-fixture','retrieval','backend','frontend','prometheus','grafana') {
+    foreach ($name in 'ollama','chat-fixture','retrieval','backend','frontend','prometheus','grafana') {
         $status = if (Get-OwnedProcess $name) { 'running' } else { 'stopped' }
         Write-Host "$name : $status"
     }
@@ -140,7 +140,6 @@ if ($Chat -eq 'fixture') {
     $env:INVESTIGATION_POLICY_SCOPE = 'Synthetic demo only'
 }
 $env:MODEL_DIRECTORY = Join-Path $project 'models'
-$env:KAFKA_BOOTSTRAP_SERVERS = '127.0.0.1:19092'
 $env:DB_HOST = '127.0.0.1'
 $env:DB_PORT = '55434'
 $env:DB_NAME = 'postgres'
@@ -271,30 +270,6 @@ try {
         }
     }
 
-    $kafkaData = (Join-Path $runtime 'kafka-data').Replace('\','/')
-    $kafkaConfig = Join-Path $runtime 'kafka.properties'
-    if (!(Test-Path -LiteralPath (Join-Path $kafkaData 'meta.properties'))) {
-        @"
-process.roles=broker,controller
-node.id=1
-controller.quorum.bootstrap.servers=localhost:19093
-controller.listener.names=CONTROLLER
-listeners=PLAINTEXT://127.0.0.1:19092,CONTROLLER://127.0.0.1:19093
-advertised.listeners=PLAINTEXT://localhost:19092
-listener.security.protocol.map=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
-inter.broker.listener.name=PLAINTEXT
-log.dirs=$kafkaData
-offsets.topic.num.partitions=5
-offsets.topic.replication.factor=1
-transaction.state.log.replication.factor=1
-transaction.state.log.min.isr=1
-group.initial.rebalance.delay.ms=0
-auto.create.topics.enable=false
-"@ | Set-Content -Encoding ascii -LiteralPath $kafkaConfig
-        Invoke-Checked $java @('-cp',(Join-Path $tools 'kafka/libs/*'),'kafka.tools.StorageTool','format',
-            '--standalone','-t','MkU3OEVBNTcwNTJENDM2Qk','-c',$kafkaConfig)
-    }
-    Start-ServiceProcess 'kafka' $java @('-Xms128m','-Xmx512m','-cp',(Join-Path $tools 'kafka/libs/*'),'kafka.Kafka',$kafkaConfig)
     Start-ServiceProcess 'retrieval' $retrievalPython @('-m','uvicorn','app:app','--app-dir',(Join-Path $project 'ml/retrieval'),
         '--host','127.0.0.1','--port','8090')
 

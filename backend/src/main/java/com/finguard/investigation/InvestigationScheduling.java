@@ -6,7 +6,7 @@ import org.springframework.context.annotation.*;
 
 @Configuration
 class InvestigationScheduling {
-    // Expose only the case-creation operation needed by the event listener.
+    // Expose only the case-creation operation needed by the database queue worker.
     @Bean
     Consumer<UUID> scheduleInvestigation(CaseStore cases) {
         // Refer to the store method so transaction handling stays in the store.
@@ -25,13 +25,13 @@ class InvestigationScheduling {
 // the existing case.
 //
 // Why the boundary exists
-// The Kafka listener needs a narrow entry point to
+// The queue worker needs a narrow entry point to
 // create or reuse a case without running the
 // investigation.
 //
 // Execution and data flow
 // This configuration adapts a UUID-to-case operation to
-// the consumer interface used by Kafka intake. The store
+// the consumer interface used by the queue worker. The store
 // handles idempotent case creation; this bean does not
 // run the scheduled investigation loop.
 //
@@ -42,7 +42,7 @@ class InvestigationScheduling {
 //
 // First place to read
 // Expose only the case-creation operation needed by the
-// event listener.
+// database queue worker.
 //
 // Second place to read
 // Refer to the store method so transaction handling
@@ -74,6 +74,6 @@ class InvestigationScheduling {
 // What this does: Wires the operation that schedules an investigation.
 // How it works: It exposes a UUID consumer that delegates to the case store, where duplicate scheduling requests resolve to the existing case.
 
-// Why this file is needed: The Kafka listener needs a narrow entry point to create or reuse a case without running the investigation.
+// Why this file is needed: The queue worker needs a narrow entry point to create or reuse a case without running the investigation.
 
-// Beginner explanation: When Kafka reports a flagged transfer, this small connector asks the case store to open a case. The investigation worker picks it up later.
+// Beginner explanation: When the database queue contains a case creation job, this small connector asks the case store to open a case. The investigation worker picks it up later.

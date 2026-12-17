@@ -72,7 +72,7 @@ class StatementImport {
 // Confirmation locates an account by the authenticated owner ID and the reviewed bank account number.
 // A PostgreSQL upsert and row lock coordinate simultaneous imports from the same workspace.
 // The row signature includes confirmed posting data and occurrence count to preserve repeated identical rows.
-// The transaction service creates each missing row and adds its scoring event to the existing outbox.
+// The transaction service creates each missing row and adds its scoring job to the PostgreSQL queue.
 // The database commits the batch, account and events atomically.
 // Beginner explanation
 // Import finds your account by its bank number, skips previously imported copies, and queues fresh rows for scoring.

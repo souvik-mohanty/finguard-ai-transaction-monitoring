@@ -1,5 +1,7 @@
 # FinGuard AI roadmap audit
 
+Historical review. The current application uses PostgreSQL jobs for scoring and case creation. See architecture.md for the current flow.
+
 Reviewed against the supplied 45-day plan on December 7, 2026. The live verification used the Windows launcher with local PostgreSQL and Kafka. The portfolio deliverable is a runnable transaction-to-audit demo with a documented Docker Compose alternative.
 
 | Roadmap phase | Status and evidence |
