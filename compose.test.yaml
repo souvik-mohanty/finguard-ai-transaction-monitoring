@@ -1,0 +1,23 @@
+services:
+  backend:
+    environment:
+      CHAT_PROVIDER: openai
+      LLM_API_KEY: local-fixture-key
+      LLM_BASE_URL: http://chat-fixture:8091
+      LLM_ALLOW_FIXTURE: "true"
+      INVESTIGATION_POLICY_SCOPE: Synthetic demo only
+    depends_on:
+      chat-fixture: {condition: service_started}
+  chat-fixture:
+    image: python:3.12-slim
+    environment:
+      CHAT_FIXTURE_BIND: 0.0.0.0
+    volumes: ["./scripts/mock_chat.py:/app/mock_chat.py:ro"]
+    command: ["python", "/app/mock_chat.py"]
+
+# What this does: Overrides the main Compose stack for deterministic integration tests.
+# How it works: It adds a local Python chat fixture and points the backend's OpenAI-compatible client to it.
+
+# Why this file is needed: Automated container tests need a predictable chat server.
+
+# Beginner explanation: This file adds a fake chat service for tests so the investigation workflow receives known responses.

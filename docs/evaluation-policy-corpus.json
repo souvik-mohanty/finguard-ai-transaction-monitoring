@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Evaluation Wire Escalation",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Wire escalation requires an analyst call for amounts above INR 400000. Call the customer after creating a review case."
+    ]
+  },
+  {
+    "title": "Evaluation Wire Escalation",
+    "version": "2",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-07-01",
+    "lines": [
+      "For bank transfers above INR 650000, verify the recipient out of band. Wire escalation then proceeds to the retail review queue."
+    ]
+  },
+  {
+    "title": "Evaluation Wire Escalation",
+    "version": "3",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2026-01-01",
+    "lines": [
+      "Wire escalation requires a call for every domestic bank transfer. This fictional revision is for the following year."
+    ]
+  },
+  {
+    "title": "Evaluation Corporate Wire Escalation",
+    "version": "1",
+    "scope": "Evaluation Corporate",
+    "effectiveDate": "2025-07-01",
+    "lines": [
+      "Wire escalation above INR 650000 goes to the corporate treasury team. Verify the recipient out of band."
+    ]
+  },
+  {
+    "title": "Evaluation Undated Wire",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": null,
+    "lines": [
+      "Wire escalation requires a callback. Always call the customer for a wire transfer."
+    ]
+  },
+  {
+    "title": "Evaluation Card Callback",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "For compromised debit cards, contact the cardholder via a registered telephone number and freeze the card."
+    ]
+  },
+  {
+    "title": "Evaluation Wallet Freeze",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Lock a digital wallet after repeated failed authentication attempts. Confirm restoration using a device challenge."
+    ]
+  },
+  {
+    "title": "Evaluation Recipient Confirmation",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "A new beneficiary on recurring savings instructions requires confirmation via a second communication channel."
+    ]
+  },
+  {
+    "title": "Evaluation Archived Receipts",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Preserve deposit vouchers and ticket receipts for four calendar quarters."
+    ]
+  },
+  {
+    "title": "Evaluation Mortgage Records",
+    "version": "1",
+    "scope": "Evaluation Retail",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Retain home loan closing disclosures for seven years in the archive."
+    ]
+  }
+]

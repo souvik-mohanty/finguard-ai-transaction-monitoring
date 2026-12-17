@@ -1,0 +1,96 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration
+  datasource:
+    url: ${DB_JDBC_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:finguard}}
+    username: ${DB_USERNAME:finguard}
+    password: ${DB_PASSWORD}
+    hikari:
+      schema: ${DB_SCHEMA:public}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: ${DB_SCHEMA:public}
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+  ai:
+    chat:
+      client:
+        enabled: false
+      observations:
+        log-prompt: false
+        log-completion: false
+    model:
+      chat: ${CHAT_PROVIDER:none}
+      embedding: none
+    openai:
+      api-key: ${LLM_API_KEY:}
+      base-url: ${LLM_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: ${LLM_MODEL:gpt-4.1-mini}
+    retry:
+      max-attempts: 1
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: ${LLM_READ_TIMEOUT:30s}
+management:
+  endpoint:
+    health:
+      show-components: always
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        finguard.investigation.processing: true
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+logging:
+  level:
+    org.springframework.ai.retry.autoconfigure.SpringAiRetryAutoConfiguration: "OFF"
+finguard:
+  statement-ollama-url: ${STATEMENT_OLLAMA_URL:http://127.0.0.1:11435}
+  statement-ollama-model: ${STATEMENT_OLLAMA_MODEL:qwen2.5:3b}
+  allow-remote-chat: ${LLM_ALLOW_REMOTE:false}
+  allow-chat-fixture: ${LLM_ALLOW_FIXTURE:false}
+  investigation-policy-scope: ${INVESTIGATION_POLICY_SCOPE:}
+  jwt-secret: ${JWT_SECRET}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
+  show-local-login-credentials: ${SHOW_LOCAL_LOGIN_CREDENTIALS:false}
+
+# What this does: Configures the Spring Boot runtime and management endpoints.
+# How it works: Environment-backed properties configure PostgreSQL, Hibernate, Kafka, chat and JWT credentials. Management settings expose health and metrics and enable latency histograms.
+
+# Why this file is needed: The backend needs centrally managed settings for its database, broker, models and metrics.
+
+# Beginner explanation: Spring Boot reads these settings when it starts. Environment variables can supply connection details so the same app can use a local database or Neon.

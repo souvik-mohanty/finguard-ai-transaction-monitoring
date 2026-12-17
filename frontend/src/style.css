@@ -1,0 +1,119 @@
+/* Load the CSS framework before applying application-specific styles. */
+@import "tailwindcss";
+
+/* Define shared colors and layout settings at the document root. */
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#172b31;background:#f3f6f6;font-synthesis:none}
+body{margin:0;min-width:320px} h1,h2,p{margin:0} h1{font-size:clamp(1.7rem,3vw,2.25rem);font-weight:720;letter-spacing:-.045em}
+h2{font-size:1.04rem;font-weight:700;letter-spacing:-.015em} p,small{color:#526772}
+a{color:#116957;text-decoration:none} a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit} button{cursor:pointer} button:disabled{opacity:.55;cursor:default}
+.shell{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr)}
+.sidebar{background:#10252a;color:#eaf6f3;display:flex;flex-direction:column;gap:2.5rem;padding:1.4rem 1rem;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:.8rem;font-size:1.15rem;font-weight:750;letter-spacing:-.025em}
+.brand span{color:#78d6bb}.brand-icon{width:40px;height:40px;background:#197b65;border-radius:11px;display:grid;place-items:center;color:white}
+.sidebar nav{display:grid;gap:.35rem}.sidebar nav a{display:flex;align-items:center;gap:.72rem;color:#b9d0ce;padding:.75rem;border-radius:8px;font-size:.9rem}
+.sidebar nav a:hover,.sidebar nav a.active{background:#214947;color:white;text-decoration:none}
+.sidebar-footer{margin-top:auto;display:flex;align-items:center;gap:.6rem}.avatar{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#285350;font-size:.75rem}
+.identity{min-width:0;flex:1}.identity strong,.identity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.identity small{color:#b9d0ce}
+.workspace{width:100%;max-width:1500px;margin:auto;padding:2rem clamp(1rem,3vw,3rem);align-self:start}
+.page-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.5rem}.page-header p{margin-top:.4rem;overflow-wrap:anywhere}
+.panel{background:#fff;border:1px solid #dce7e7;border-radius:13px;margin-bottom:1.15rem;box-shadow:0 2px 8px #10252a05}
+.metrics,.details-grid{display:grid;gap:1rem;grid-template-columns:repeat(4,minmax(0,1fr))}.details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric{padding:1.15rem}.metric-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#e6f4ef;color:#167762;margin-bottom:1rem}
+.metric p{font-size:.85rem}.metric strong,.big{font-size:1.85rem;letter-spacing:-.035em;font-weight:750}.big{margin-right:.7rem}
+.chart,.form-panel{padding:1.25rem}.chart p,.form-panel>p{margin:.35rem 0 1rem;font-size:.9rem}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 1.25rem}
+.section-title a,.back{display:inline-flex;align-items:center;font-size:.88rem;gap:.25rem}.back{margin-bottom:.65rem}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.85rem;text-align:left}
+.statement-table input{min-width:7rem}.statement-table td:nth-child(5) input{min-width:14rem}
+th{background:#f5f8f8;color:#526772;font-weight:650}td,th{padding:.75rem 1rem;border-top:1px solid #e8eeee}
+.badge{display:inline-block;padding:.22rem .5rem;border-radius:20px;background:#edf2f2;font-size:.7rem;font-weight:700;white-space:nowrap;color:#36535c}
+.badge.danger{background:#fdecea;color:#9d2e2e}.badge.success{background:#e0f3e9;color:#116047}.badge.warning{background:#fff0d8;color:#83500a}
+.primary,.secondary,.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:7px;padding:.55rem .8rem;font-weight:650;font-size:.86rem;white-space:nowrap}
+.primary{background:#167762;color:#fff;border:1px solid #167762}.primary:hover{background:#105b4b}
+.secondary{background:#fff;border:1px solid #d4e0e0;color:#23444a}.secondary:hover{background:#edf6f4}
+.icon-button{padding:.4rem;border:1px solid transparent;background:transparent;color:inherit}.icon-button:hover{border-color:#85aaa5}
+form{display:grid;gap:.85rem}.form-panel h2{margin-bottom:.75rem}.form-panel form>button,.login form>button{justify-self:start}
+label{display:grid;gap:.3rem;font-size:.82rem;font-weight:650;color:#315158}
+input,select,textarea{border:1px solid #cbdadb;border-radius:7px;background:white;padding:.5rem .6rem;color:#172b31;min-width:0;width:100%}
+:focus-visible{outline:2px solid #1b8e75;outline-offset:2px}.filters,.form-row{display:flex;align-items:end;gap:.7rem;flex-wrap:wrap}
+.filters{padding:1rem}.form-row label,.filters label{flex:1 1 130px}.form-row button{flex:none}
+.pager,.case-status{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.pager{justify-content:flex-end;padding:.6rem 1rem}.case-status{margin-bottom:.85rem}
+.notice{padding:.8rem 1rem;font-size:.88rem}.error{background:#fff0ee;color:#8b2626;border-radius:7px}
+.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:auto 1fr;gap:.5rem .85rem;font-size:.88rem}
+dt{color:#526772}dd{margin:0}.evidence-list{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.evidence-list li{padding:.6rem .75rem;border:1px solid #e5edec;border-radius:8px;overflow-wrap:anywhere}.evidence-list small{display:block;margin:.2rem 0}.evidence-list p{font-size:.86rem}
+.login{display:grid;place-items:center;min-height:100vh;padding:1rem;background:radial-gradient(ellipse at top,#d0ede5,#f3f6f6 70%)}
+.login-card{width:min(100%,400px);padding:2rem}.login-card h1{margin-top:1.2rem}.login-card p{margin:.4rem 0 1.2rem}.login-card .brand span{color:#167762}
+.login-credentials{display:grid;gap:.65rem;margin-top:1.35rem}
+.login-credentials>div{padding:.85rem;border:1px solid #dce7e7;border-radius:10px;background:#f5f8f8}
+.login-credentials dl{margin:.45rem 0 .7rem}.login-credentials code{overflow-wrap:anywhere}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.shell{display:block}.sidebar{position:static;height:auto;gap:.8rem}.sidebar nav{display:flex;flex-wrap:wrap}.sidebar nav a{padding:.45rem;font-size:.78rem}.sidebar-footer{margin:0}.page-header{align-items:flex-start;flex-wrap:wrap}.details-grid{grid-template-columns:1fr}}
+
+/* TECHNICAL OVERVIEW */
+/* */
+/* Responsibility */
+/* Defines the visual styles for the FinGuard dashboard. */
+/* */
+/* How the file fits into FinGuard */
+/* CSS lays out navigation, cards, forms, tables and */
+/* review details, then adapts those layouts at narrower */
+/* viewport widths. */
+/* */
+/* Why the boundary exists */
+/* The application needs consistent styling and layouts */
+/* across its screens. */
+/* */
+/* Execution and data flow */
+/* The stylesheet sets global visual variables and styles */
+/* reusable layout, controls, cards, tables and */
+/* responsive rules. The markup consumes these classes */
+/* across feature screens. */
+/* */
+/* Design reasoning and trade-offs */
+/* A shared visual system reduces inconsistent UI */
+/* behavior. Contrast, keyboard focus and responsive */
+/* breakpoints need to remain usable when changing */
+/* appearance. */
+/* */
+/* First place to read */
+/* Load the CSS framework before applying */
+/* application-specific styles. */
+/* */
+/* Second place to read */
+/* Define shared colors and layout settings at the */
+/* document root. */
+/* */
+/* Trace the caller and dependencies */
+/* Locate the caller or runtime that reads this file, */
+/* then inspect which arguments, ports, paths or files it */
+/* expects. */
+/* */
+/* Check the contract before editing */
+/* Check the consumer of the generated output before */
+/* changing a name or path that crosses a service */
+/* boundary. */
+/* */
+/* Verify the behavior */
+/* Verify changes through the normal build or launch */
+/* command and inspect output from the affected service. */
+/* */
+/* Before extending the implementation */
+/* Use an existing caller or test as a concrete example. */
+/* Track where each value changes representation, where */
+/* errors surface, and which component owns the resulting */
+/* state. */
+/* */
+
+
+/*
+What this does: Defines the visual styles for the FinGuard dashboard.
+How it works: CSS lays out navigation, cards, forms, tables and review details, then adapts those layouts at narrower viewport widths.
+*/
+
+/*
+Why this file is needed: The application needs consistent styling and layouts across its screens.
+
+Beginner explanation: These rules tell the browser how things like tables, buttons and navigation should look and fit on different screen sizes.
+*/

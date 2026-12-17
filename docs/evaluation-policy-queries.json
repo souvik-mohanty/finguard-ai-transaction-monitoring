@@ -1,0 +1,116 @@
+[
+  {
+    "query": "wire escalation",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Wire Escalation",
+        "version": "2",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "wire escalation analyst call",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-03-01",
+    "relevant": [
+      {
+        "title": "Evaluation Wire Escalation",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "wire escalation above INR 650000",
+    "scope": "Evaluation Corporate",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Corporate Wire Escalation",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "How should I reach someone whose payment card was stolen?",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Card Callback",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "What do we do with a mobile purse after several incorrect passwords?",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Wallet Freeze",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "How do we check a fresh payee on a standing savings order?",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Recipient Confirmation",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "deposit voucher receipts",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Archived Receipts",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "How long are the final forms for a house purchase kept?",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": [
+      {
+        "title": "Evaluation Mortgage Records",
+        "version": "1",
+        "pageNumber": 1
+      }
+    ]
+  },
+  {
+    "query": "wire escalation",
+    "scope": "Evaluation Retail",
+    "asOf": "2019-12-01",
+    "relevant": []
+  },
+  {
+    "query": "wire escalation",
+    "scope": "Evaluation Uncovered Scope",
+    "asOf": "2025-12-01",
+    "relevant": []
+  },
+  {
+    "query": "What is the childcare reimbursement policy?",
+    "scope": "Evaluation Retail",
+    "asOf": "2025-12-01",
+    "relevant": []
+  }
+]

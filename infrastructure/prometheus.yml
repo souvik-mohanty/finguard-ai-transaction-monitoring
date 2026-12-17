@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: finguard
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["backend:8081"]
+
+# What this does: Configures collection of FinGuard service metrics.
+# How it works: Prometheus periodically scrapes the backend management endpoint using the configured job target.
+
+# Why this file is needed: Prometheus needs to know where and how often to collect backend metrics.
+
+# Beginner explanation: Prometheus regularly asks the Java app for numbers about requests and background work and stores them for monitoring.

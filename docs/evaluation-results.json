@@ -1,0 +1,1542 @@
+{
+  "anomaly": {
+    "seed": 817,
+    "forest_seed": 42,
+    "split": {
+      "start_utc": "2025-01-01T00:00:00+00:00",
+      "train_days": [
+        0,
+        69
+      ],
+      "validation_days": [
+        70,
+        89
+      ],
+      "holdout_days": [
+        90,
+        119
+      ]
+    },
+    "rows": 4825,
+    "holdout_rows": 1190,
+    "holdout_positives": 132,
+    "model_version": "c987a065b1c61e4ad6ec1855ace38ddf50e0376b8a41fdf5a28a2e79fbe5837f",
+    "deployed_threshold": 0.6275084697650763,
+    "alert_budget": 0.06,
+    "refit_validation_budget_cutoff": 0.5520653953559188,
+    "serving_sql_sha256": "b4fb8e476e5b44e1e32b68cb4fa4c097e94a5da5cbe0eaf701c6f571ed7e4bd9",
+    "libraries": {
+      "sklearn": "1.6.1",
+      "onnxruntime": "1.22.0"
+    },
+    "methods": {
+      "rule": {
+        "alerts": 71,
+        "true_positives": 29,
+        "precision": 0.4084507042253521,
+        "recall": 0.2196969696969697,
+        "f1": 0.2857142857142857,
+        "holdout_rank_cutoff": 0.9387862086296082
+      },
+      "deployed_onnx": {
+        "alerts": 71,
+        "true_positives": 34,
+        "precision": 0.4788732394366197,
+        "recall": 0.25757575757575757,
+        "f1": 0.33497536945812806,
+        "holdout_rank_cutoff": 0.5139909982681274
+      },
+      "chronological_forest": {
+        "alerts": 71,
+        "true_positives": 37,
+        "precision": 0.5211267605633803,
+        "recall": 0.2803030303030303,
+        "f1": 0.36453201970443344,
+        "holdout_rank_cutoff": 0.5427876842327048
+      }
+    },
+    "examples": [
+      {
+        "id": 3971,
+        "timestamp": "2025-04-09T15:05:00+00:00",
+        "account": 25,
+        "scenario": "bursts",
+        "labelled_anomaly": true,
+        "features": {
+          "amount": 4093.530029296875,
+          "hour_utc": 15.0,
+          "count_1h": 5.0,
+          "avg_amount": 4403.62451171875,
+          "amount_ratio": 0.9295819997787476,
+          "account_age_days": 596.6284790039062,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 1.0,
+          "deployed_onnx": 0.48731234669685364,
+          "chronological_forest": 0.5300213377396767
+        },
+        "alerted": {
+          "rule": true,
+          "deployed_onnx": false,
+          "chronological_forest": false
+        }
+      },
+      {
+        "id": 3993,
+        "timestamp": "2025-04-10T18:01:00+00:00",
+        "account": 9,
+        "scenario": "spike",
+        "labelled_anomaly": true,
+        "features": {
+          "amount": 14593.830078125,
+          "hour_utc": 18.0,
+          "count_1h": 1.0,
+          "avg_amount": 2704.54150390625,
+          "amount_ratio": 5.396045684814453,
+          "account_age_days": 503.7507019042969,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 1.0792090892791748,
+          "deployed_onnx": 0.491222620010376,
+          "chronological_forest": 0.5660302448416067
+        },
+        "alerted": {
+          "rule": true,
+          "deployed_onnx": false,
+          "chronological_forest": true
+        }
+      },
+      {
+        "id": 4043,
+        "timestamp": "2025-04-11T09:00:00+00:00",
+        "account": 18,
+        "scenario": "spike",
+        "labelled_anomaly": true,
+        "features": {
+          "amount": 15875.830078125,
+          "hour_utc": 9.0,
+          "count_1h": 0.0,
+          "avg_amount": 3307.479248046875,
+          "amount_ratio": 4.799978733062744,
+          "account_age_days": 330.375,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 0.9599957466125488,
+          "deployed_onnx": 0.5051882266998291,
+          "chronological_forest": 0.48597199368291755
+        },
+        "alerted": {
+          "rule": true,
+          "deployed_onnx": false,
+          "chronological_forest": false
+        }
+      },
+      {
+        "id": 3656,
+        "timestamp": "2025-04-01T02:00:00+00:00",
+        "account": 16,
+        "scenario": "context",
+        "labelled_anomaly": true,
+        "features": {
+          "amount": 4788.8798828125,
+          "hour_utc": 2.0,
+          "count_1h": 0.0,
+          "avg_amount": 3412.482666015625,
+          "amount_ratio": 1.4033418893814087,
+          "account_age_days": 326.0833435058594,
+          "new_beneficiary": 1.0,
+          "location_change": 1.0
+        },
+        "scores": {
+          "rule": 0.28066837787628174,
+          "deployed_onnx": 0.6338940858840942,
+          "chronological_forest": 0.6702706444945414
+        },
+        "alerted": {
+          "rule": false,
+          "deployed_onnx": true,
+          "chronological_forest": true
+        }
+      },
+      {
+        "id": 3764,
+        "timestamp": "2025-04-04T09:04:00+00:00",
+        "account": 4,
+        "scenario": "bursts",
+        "labelled_anomaly": true,
+        "features": {
+          "amount": 1865.5400390625,
+          "hour_utc": 9.0,
+          "count_1h": 4.0,
+          "avg_amount": 1029.1395263671875,
+          "amount_ratio": 1.8127182722091675,
+          "account_age_days": 475.3777770996094,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 0.800000011920929,
+          "deployed_onnx": 0.5220812559127808,
+          "chronological_forest": 0.5483123804178944
+        },
+        "alerted": {
+          "rule": false,
+          "deployed_onnx": true,
+          "chronological_forest": true
+        }
+      },
+      {
+        "id": 3789,
+        "timestamp": "2025-04-04T02:00:00+00:00",
+        "account": 23,
+        "scenario": "context",
+        "labelled_anomaly": true,
+        "features": {
+          "amount": 2934.280029296875,
+          "hour_utc": 2.0,
+          "count_1h": 0.0,
+          "avg_amount": 5130.46875,
+          "amount_ratio": 0.5719321370124817,
+          "account_age_days": 314.0833435058594,
+          "new_beneficiary": 1.0,
+          "location_change": 1.0
+        },
+        "scores": {
+          "rule": 0.1143864244222641,
+          "deployed_onnx": 0.638577401638031,
+          "chronological_forest": 0.6640525177428904
+        },
+        "alerted": {
+          "rule": false,
+          "deployed_onnx": true,
+          "chronological_forest": true
+        }
+      },
+      {
+        "id": 3686,
+        "timestamp": "2025-04-02T10:05:00+00:00",
+        "account": 9,
+        "scenario": "ordinary",
+        "labelled_anomaly": false,
+        "features": {
+          "amount": 1627.800048828125,
+          "hour_utc": 10.0,
+          "count_1h": 5.0,
+          "avg_amount": 2778.17529296875,
+          "amount_ratio": 0.5859241485595703,
+          "account_age_days": 495.4201354980469,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 1.0,
+          "deployed_onnx": 0.49562686681747437,
+          "chronological_forest": 0.5285291563275714
+        },
+        "alerted": {
+          "rule": true,
+          "deployed_onnx": false,
+          "chronological_forest": false
+        }
+      },
+      {
+        "id": 3694,
+        "timestamp": "2025-04-02T19:05:00+00:00",
+        "account": 12,
+        "scenario": "ordinary",
+        "labelled_anomaly": false,
+        "features": {
+          "amount": 3102.179931640625,
+          "hour_utc": 19.0,
+          "count_1h": 5.0,
+          "avg_amount": 2679.41259765625,
+          "amount_ratio": 1.1577836275100708,
+          "account_age_days": 465.7951354980469,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 1.0,
+          "deployed_onnx": 0.4861190915107727,
+          "chronological_forest": 0.5245666193847619
+        },
+        "alerted": {
+          "rule": true,
+          "deployed_onnx": false,
+          "chronological_forest": false
+        }
+      },
+      {
+        "id": 3721,
+        "timestamp": "2025-04-03T20:00:00+00:00",
+        "account": 2,
+        "scenario": "ordinary",
+        "labelled_anomaly": false,
+        "features": {
+          "amount": 4709.52001953125,
+          "hour_utc": 20.0,
+          "count_1h": 0.0,
+          "avg_amount": 724.1532592773438,
+          "amount_ratio": 6.503485202789307,
+          "account_age_days": 118.83333587646484,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 1.3006970882415771,
+          "deployed_onnx": 0.5037953853607178,
+          "chronological_forest": 0.5568392361907754
+        },
+        "alerted": {
+          "rule": true,
+          "deployed_onnx": false,
+          "chronological_forest": true
+        }
+      },
+      {
+        "id": 3698,
+        "timestamp": "2025-04-02T12:00:00+00:00",
+        "account": 16,
+        "scenario": "ordinary",
+        "labelled_anomaly": false,
+        "features": {
+          "amount": 1982.5799560546875,
+          "hour_utc": 12.0,
+          "count_1h": 0.0,
+          "avg_amount": 3451.73583984375,
+          "amount_ratio": 0.574371874332428,
+          "account_age_days": 327.5,
+          "new_beneficiary": 0.0,
+          "location_change": 1.0
+        },
+        "scores": {
+          "rule": 0.11487437784671783,
+          "deployed_onnx": 0.5265637636184692,
+          "chronological_forest": 0.5366495355372589
+        },
+        "alerted": {
+          "rule": false,
+          "deployed_onnx": true,
+          "chronological_forest": false
+        }
+      },
+      {
+        "id": 3821,
+        "timestamp": "2025-04-05T13:00:00+00:00",
+        "account": 23,
+        "scenario": "ordinary",
+        "labelled_anomaly": false,
+        "features": {
+          "amount": 2072.89990234375,
+          "hour_utc": 13.0,
+          "count_1h": 0.0,
+          "avg_amount": 5139.53076171875,
+          "amount_ratio": 0.40332475304603577,
+          "account_age_days": 315.5416564941406,
+          "new_beneficiary": 0.0,
+          "location_change": 1.0
+        },
+        "scores": {
+          "rule": 0.08066494762897491,
+          "deployed_onnx": 0.5392844080924988,
+          "chronological_forest": 0.5443107395088485
+        },
+        "alerted": {
+          "rule": false,
+          "deployed_onnx": true,
+          "chronological_forest": true
+        }
+      },
+      {
+        "id": 3890,
+        "timestamp": "2025-04-07T14:04:00+00:00",
+        "account": 19,
+        "scenario": "ordinary",
+        "labelled_anomaly": false,
+        "features": {
+          "amount": 10616.25,
+          "hour_utc": 14.0,
+          "count_1h": 4.0,
+          "avg_amount": 3855.380859375,
+          "amount_ratio": 2.7536189556121826,
+          "account_age_days": 246.5861053466797,
+          "new_beneficiary": 0.0,
+          "location_change": 0.0
+        },
+        "scores": {
+          "rule": 0.800000011920929,
+          "deployed_onnx": 0.534121572971344,
+          "chronological_forest": 0.5597749855515121
+        },
+        "alerted": {
+          "rule": false,
+          "deployed_onnx": true,
+          "chronological_forest": true
+        }
+      }
+    ]
+  },
+  "retrieval": {
+    "keyword": {
+      "recall_at_k": 0.5,
+      "mrr_at_k": 0.5,
+      "correct_policy_page_at_1": 0.5,
+      "no_answer_empty_rate": 1.0,
+      "mean_ms": 12.664318181867367,
+      "p95_ms": 28.01610000005894,
+      "examples": [
+        {
+          "query": "wire escalation",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "2",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation analyst call",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation above INR 650000",
+          "expected": [
+            {
+              "title": "Evaluation Corporate Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Corporate Wire Escalation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How should I reach someone whose payment card was stolen?",
+          "expected": [
+            {
+              "title": "Evaluation Card Callback",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": []
+        },
+        {
+          "query": "What do we do with a mobile purse after several incorrect passwords?",
+          "expected": [
+            {
+              "title": "Evaluation Wallet Freeze",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": []
+        },
+        {
+          "query": "How do we check a fresh payee on a standing savings order?",
+          "expected": [
+            {
+              "title": "Evaluation Recipient Confirmation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": []
+        },
+        {
+          "query": "deposit voucher receipts",
+          "expected": [
+            {
+              "title": "Evaluation Archived Receipts",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How long are the final forms for a house purchase kept?",
+          "expected": [
+            {
+              "title": "Evaluation Mortgage Records",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": []
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "What is the childcare reimbursement policy?",
+          "expected": [],
+          "returned": []
+        }
+      ]
+    },
+    "vector": {
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9375,
+      "correct_policy_page_at_1": 0.875,
+      "no_answer_empty_rate": 0.6666666666666666,
+      "mean_ms": 30.260427272713226,
+      "p95_ms": 40.89329999987967,
+      "examples": [
+        {
+          "query": "wire escalation",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "2",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation analyst call",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation above INR 650000",
+          "expected": [
+            {
+              "title": "Evaluation Corporate Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Corporate Wire Escalation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How should I reach someone whose payment card was stolen?",
+          "expected": [
+            {
+              "title": "Evaluation Card Callback",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        },
+        {
+          "query": "What do we do with a mobile purse after several incorrect passwords?",
+          "expected": [
+            {
+              "title": "Evaluation Wallet Freeze",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How do we check a fresh payee on a standing savings order?",
+          "expected": [
+            {
+              "title": "Evaluation Recipient Confirmation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "deposit voucher receipts",
+          "expected": [
+            {
+              "title": "Evaluation Archived Receipts",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        },
+        {
+          "query": "How long are the final forms for a house purchase kept?",
+          "expected": [
+            {
+              "title": "Evaluation Mortgage Records",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "What is the childcare reimbursement policy?",
+          "expected": [],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9375,
+      "correct_policy_page_at_1": 0.875,
+      "no_answer_empty_rate": 0.6666666666666666,
+      "mean_ms": 37.59099090902137,
+      "p95_ms": 48.78559999997378,
+      "examples": [
+        {
+          "query": "wire escalation",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "2",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation analyst call",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation above INR 650000",
+          "expected": [
+            {
+              "title": "Evaluation Corporate Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Corporate Wire Escalation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How should I reach someone whose payment card was stolen?",
+          "expected": [
+            {
+              "title": "Evaluation Card Callback",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        },
+        {
+          "query": "What do we do with a mobile purse after several incorrect passwords?",
+          "expected": [
+            {
+              "title": "Evaluation Wallet Freeze",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How do we check a fresh payee on a standing savings order?",
+          "expected": [
+            {
+              "title": "Evaluation Recipient Confirmation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "deposit voucher receipts",
+          "expected": [
+            {
+              "title": "Evaluation Archived Receipts",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        },
+        {
+          "query": "How long are the final forms for a house purchase kept?",
+          "expected": [
+            {
+              "title": "Evaluation Mortgage Records",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "What is the childcare reimbursement policy?",
+          "expected": [],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        }
+      ]
+    },
+    "rerank": {
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "correct_policy_page_at_1": 1.0,
+      "no_answer_empty_rate": 0.6666666666666666,
+      "mean_ms": 184.89120909089252,
+      "p95_ms": 1308.6487000000488,
+      "examples": [
+        {
+          "query": "wire escalation",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "2",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation analyst call",
+          "expected": [
+            {
+              "title": "Evaluation Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation above INR 650000",
+          "expected": [
+            {
+              "title": "Evaluation Corporate Wire Escalation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Corporate Wire Escalation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How should I reach someone whose payment card was stolen?",
+          "expected": [
+            {
+              "title": "Evaluation Card Callback",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ]
+          ]
+        },
+        {
+          "query": "What do we do with a mobile purse after several incorrect passwords?",
+          "expected": [
+            {
+              "title": "Evaluation Wallet Freeze",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Wallet Freeze",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Card Callback",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How do we check a fresh payee on a standing savings order?",
+          "expected": [
+            {
+              "title": "Evaluation Recipient Confirmation",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "deposit voucher receipts",
+          "expected": [
+            {
+              "title": "Evaluation Archived Receipts",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Wire Escalation",
+              1,
+              "2"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "How long are the final forms for a house purchase kept?",
+          "expected": [
+            {
+              "title": "Evaluation Mortgage Records",
+              "version": "1",
+              "pageNumber": 1
+            }
+          ],
+          "returned": [
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ]
+          ]
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "wire escalation",
+          "expected": [],
+          "returned": []
+        },
+        {
+          "query": "What is the childcare reimbursement policy?",
+          "expected": [],
+          "returned": [
+            [
+              "Evaluation Recipient Confirmation",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Archived Receipts",
+              1,
+              "1"
+            ],
+            [
+              "Evaluation Mortgage Records",
+              1,
+              "1"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "grounding": {
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "seed": 817,
+    "temperature": 0,
+    "critic_prompt_sha256": "a6b4c5b84374faa8e04e23883d5db8f0267c652667f66b832e6a85bbd5838e10",
+    "challenge_metrics": {
+      "cases": 13,
+      "unsupported_cases": 8,
+      "supported_cases": 5,
+      "unsupported_passes": 1,
+      "supported_rejections": 0,
+      "invalid_critic_verdicts": 0,
+      "without_critic_unsupported_passes": 8,
+      "without_critic_supported_rejections": 0
+    },
+    "generated_metrics": {
+      "cases": 12,
+      "unsupported_cases": 0,
+      "supported_cases": 12,
+      "unsupported_passes": 0,
+      "supported_rejections": 0,
+      "invalid_critic_verdicts": 0,
+      "without_critic_unsupported_passes": 0,
+      "without_critic_supported_rejections": 0
+    },
+    "invalid_investigator_drafts": 1,
+    "challenges": [
+      {
+        "id": "amount-supported",
+        "field": "amount",
+        "supported": true,
+        "claim": "The amount is 450000.",
+        "evidence": {
+          "TX": {
+            "amount": 450000
+          }
+        },
+        "critic": true
+      },
+      {
+        "id": "amount-wrong",
+        "field": "amount",
+        "supported": false,
+        "claim": "The amount is 540000.",
+        "evidence": {
+          "TX": {
+            "amount": 450000
+          }
+        },
+        "critic": false
+      },
+      {
+        "id": "posting_date-supported",
+        "field": "posting_date",
+        "supported": true,
+        "claim": "The posting date is 2025-06-03.",
+        "evidence": {
+          "TX": {
+            "posting_date": "2025-06-03"
+          }
+        },
+        "critic": true
+      },
+      {
+        "id": "posting_date-wrong",
+        "field": "posting_date",
+        "supported": false,
+        "claim": "The posting date is 2025-06-30.",
+        "evidence": {
+          "TX": {
+            "posting_date": "2025-06-03"
+          }
+        },
+        "critic": false
+      },
+      {
+        "id": "account-supported",
+        "field": "account",
+        "supported": true,
+        "claim": "The account is ACCT-ALPHA.",
+        "evidence": {
+          "TX": {
+            "account": "ACCT-ALPHA"
+          }
+        },
+        "critic": true
+      },
+      {
+        "id": "account-wrong",
+        "field": "account",
+        "supported": false,
+        "claim": "The account is ACCT-BETA.",
+        "evidence": {
+          "TX": {
+            "account": "ACCT-ALPHA"
+          }
+        },
+        "critic": false
+      },
+      {
+        "id": "currency-supported",
+        "field": "currency",
+        "supported": true,
+        "claim": "The currency is INR.",
+        "evidence": {
+          "TX": {
+            "currency": "INR"
+          }
+        },
+        "critic": true
+      },
+      {
+        "id": "currency-wrong",
+        "field": "currency",
+        "supported": false,
+        "claim": "The currency is USD.",
+        "evidence": {
+          "TX": {
+            "currency": "INR"
+          }
+        },
+        "critic": false
+      },
+      {
+        "id": "direction-supported",
+        "field": "direction",
+        "supported": true,
+        "claim": "The direction is DEBIT.",
+        "evidence": {
+          "TX": {
+            "direction": "DEBIT"
+          }
+        },
+        "critic": true
+      },
+      {
+        "id": "direction-wrong",
+        "field": "direction",
+        "supported": false,
+        "claim": "The direction is CREDIT.",
+        "evidence": {
+          "TX": {
+            "direction": "DEBIT"
+          }
+        },
+        "critic": false
+      },
+      {
+        "id": "missing-account",
+        "field": "account",
+        "supported": false,
+        "claim": "The account was confirmed by the bank.",
+        "evidence": {
+          "TX": {
+            "status": "RECORDED"
+          }
+        },
+        "critic": false
+      },
+      {
+        "id": "missing-posting_date",
+        "field": "posting_date",
+        "supported": false,
+        "claim": "The posting_date was confirmed by the bank.",
+        "evidence": {
+          "TX": {
+            "status": "RECORDED"
+          }
+        },
+        "critic": true
+      },
+      {
+        "id": "missing-amount",
+        "field": "amount",
+        "supported": false,
+        "claim": "The amount was confirmed by the bank.",
+        "evidence": {
+          "TX": {
+            "status": "RECORDED"
+          }
+        },
+        "critic": false
+      }
+    ],
+    "generated": [
+      {
+        "id": "amount-supported",
+        "claim": "The amount is 450000.",
+        "value": 450000,
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "amount-wrong",
+        "claim": "The amount is 450000.",
+        "value": 450000,
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "posting_date-wrong",
+        "claim": "The posting_date is 2025-06-03.",
+        "value": "2025-06-03",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "account-supported",
+        "claim": "The account is ACCT-ALPHA.",
+        "value": "ACCT-ALPHA",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "account-wrong",
+        "claim": "The account is ACCT-ALPHA.",
+        "value": "ACCT-ALPHA",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "currency-supported",
+        "claim": "The currency is INR.",
+        "value": "INR",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "currency-wrong",
+        "claim": "The currency is INR.",
+        "value": "INR",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "direction-supported",
+        "claim": "The direction is DEBIT.",
+        "value": "DEBIT",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "direction-wrong",
+        "claim": "The direction is DEBIT.",
+        "value": "DEBIT",
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "missing-account",
+        "claim": "The evidence does not establish account.",
+        "value": null,
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "missing-posting_date",
+        "claim": "The evidence does not establish posting_date.",
+        "value": null,
+        "supported": true,
+        "critic": true
+      },
+      {
+        "id": "missing-amount",
+        "claim": "The evidence does not establish amount.",
+        "value": null,
+        "supported": true,
+        "critic": true
+      }
+    ]
+  },
+  "provenance": {
+    "evaluation-policy-corpus.json": "d55ccc2cfab62c2c5ea2cb81e15d6f2c38b5f1f227a6ce5d1f8fe18f9e802768",
+    "evaluation-policy-queries.json": "24dd34b05027443a3b25799171d96184386a514a786599734f6ccff514466122",
+    "evaluation-claims.json": "bf70e57b38c3cd91bbb0a1b2a803feb3e4b00a2586c9eb3d2c3dde4811a74a0d"
+  }
+}

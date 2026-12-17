@@ -1,0 +1,16 @@
+.runtime
+**/target
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+models
+.env
+.git
+
+# What this does: Controls files submitted to Docker from the repository root.
+# How it works: Path patterns omit local tooling, generated outputs and other files outside the build context's needs.
+
+# Why this file is needed: The root container build needs to avoid copying runtime data and private files.
+
+# Beginner explanation: Docker checks this list before sending files to the build, which keeps large folders and local secrets out of the build inputs.

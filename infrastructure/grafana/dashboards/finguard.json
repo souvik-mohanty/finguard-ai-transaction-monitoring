@@ -1,0 +1,210 @@
+{
+  "title": "FinGuard Operations",
+  "uid": "finguard-ops",
+  "schemaVersion": 40,
+  "version": 2,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Backend availability",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"finguard\"}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Scoring throughput by risk",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (risk) (rate(finguard_transactions_scored_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "HTTP server errors",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_server_requests_seconds_count{status=~\"5..\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "JVM heap used",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(jvm_memory_used_bytes{area=\"heap\"})"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "HTTP request latency p50 and p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p50",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{uri!~\"/actuator/.*\"}[5m])))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri!~\"/actuator/.*\"}[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Kafka consumer maximum partition lag",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{client_id}}",
+          "expr": "kafka_consumer_fetch_manager_records_lag_max"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Investigation attempt p95 by outcome",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{outcome}}",
+          "expr": "histogram_quantile(0.95, sum by (le, outcome) (rate(finguard_investigation_processing_seconds_bucket[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Provider-reported chat tokens per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "finguard-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{gen_ai_token_type}}",
+          "expr": "sum by (gen_ai_token_type) (rate(gen_ai_client_token_usage_total[5m]))"
+        }
+      ]
+    }
+  ]
+}

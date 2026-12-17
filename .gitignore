@@ -1,0 +1,20 @@
+.env
+.runtime/
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+models/
+ml/.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+/interview/
+
+# What this does: Defines which local workspace files Git should ignore.
+# How it works: Patterns exclude credentials, runtime state, build output, model artifacts, environments, caches and interview notes.
+
+# Why this file is needed: Generated files and private settings need to stay outside Git's normal tracked file set.
+
+# Beginner explanation: Git uses these patterns to skip things such as passwords, downloaded tools and build output when you add files.

@@ -1,0 +1,13 @@
+apiVersion: 1
+providers:
+  - name: FinGuard
+    type: file
+    options:
+      path: /opt/dashboards
+
+# What this does: Tells Grafana where to load the checked-in dashboard.
+# How it works: A file provider reads dashboard definitions from the mounted directory.
+
+# Why this file is needed: Grafana needs to load the bundled dashboard automatically.
+
+# Beginner explanation: When Grafana starts, this file points it at the directory containing the dashboard definition.

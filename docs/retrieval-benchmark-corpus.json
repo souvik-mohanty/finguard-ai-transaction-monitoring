@@ -1,0 +1,93 @@
+[
+  {
+    "title": "Fictional benchmark - Transfers and account monitoring",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "The monitoring team reviews transfers that greatly exceed the sender's historical average.",
+      "Several outgoing payments within a short period may require investigation.",
+      "Routine false alerts can be closed with a documented reviewer explanation."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Transfers and account monitoring",
+    "version": "2",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2026-01-01",
+    "lines": [
+      "The new policy uses a daily exposure limit and requires a written exception for approved high-value transfers.",
+      "This revision applies to transactions dated on or after its effective date."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Beneficiary verification",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Verify a new payee before sending a high-value transfer.",
+      "Analysts should document why multiple unrelated accounts send funds to the same destination."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Customer onboarding",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Before opening a new account, verify the identity and address of the customer.",
+      "Customer profiles are periodically checked and outdated identity records are refreshed."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Audit evidence retention",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "An auditor must document the disposition, the supporting policy page and the reviewer identity.",
+      "Preserve the decision history and evidence references so a later reviewer can reproduce the rationale."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Service disruption",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "During a payment service outage, stop automatic retries after the retry budget is exhausted.",
+      "Operations must document the affected transactions and reconcile pending payment requests."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Card dispute processing",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "For a disputed card payment, obtain the customer's statement and the merchant receipt.",
+      "A chargeback handler determines whether the transaction was authorized."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Sanctions screening",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Review a potential watchlist match using name, date of birth and available identifiers.",
+      "A name-only match is insufficient to confirm a sanctions hit."
+    ]
+  },
+  {
+    "title": "Fictional benchmark - Merchant settlement",
+    "version": "1",
+    "scope": "FinGuard fictional retrieval benchmark",
+    "effectiveDate": "2025-01-01",
+    "lines": [
+      "Compare the total merchant payout to captured payments and reconcile any shortfall.",
+      "Delays in settlement require a documented accounting review."
+    ]
+  }
+]

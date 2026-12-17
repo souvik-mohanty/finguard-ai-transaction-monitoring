@@ -1,0 +1,1048 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FinGuard Integration API",
+    "version": "1.2.0",
+    "description": "Submit financial transactions and retrieve asynchronous anomaly scores over HTTPS using JSON and bearer authentication."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Get a bearer token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token issued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or failed validation."
+          },
+          "401": {
+            "description": "Invalid email or password."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "getCurrentUser",
+        "summary": "Get the signed-in user ID and roles",
+        "description": "Available to platform admins and customer owners.",
+        "responses": {
+          "200": {
+            "description": "Signed-in user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "post": {
+        "operationId": "createAccount",
+        "summary": "Create an account for an existing FinGuard user",
+        "description": "Customer owners create accounts in their own workspace.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or failed validation."
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          },
+          "404": {
+            "description": "The requested resource does not exist."
+          },
+          "409": {
+            "description": "This bank account number is already registered in the target workspace."
+          }
+        }
+      },
+      "get": {
+        "operationId": "listAccounts",
+        "summary": "List accounts belonging to the signed-in user",
+        "responses": {
+          "200": {
+            "description": "Owned accounts, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          }
+        }
+      }
+    },
+    "/api/v1/transactions": {
+      "post": {
+        "operationId": "submitTransaction",
+        "summary": "Record a transaction and queue anomaly scoring",
+        "description": "Customer owners can submit transactions only for accounts they own. Any beneficiary account ID must also belong to the same workspace. Supply exactly one of bankAccountNumber or accountId. Bank account number lookup is scoped to the signed-in workspace.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction recorded. Scoring runs asynchronously.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Path of the newly recorded transaction.",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/transactions/1c07ab02-eaeb-4b67-a575-9aa6ec98a4dd"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or failed validation."
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          },
+          "404": {
+            "description": "The requested resource does not exist."
+          }
+        }
+      },
+      "get": {
+        "operationId": "listTransactions",
+        "summary": "List recorded transactions",
+        "description": "Customer owners see only their workspace. Platform admins can see all transactions.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page of transactions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          },
+          "404": {
+            "description": "The requested account does not exist in the caller’s scope."
+          }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getTransaction",
+        "summary": "Get a recorded transaction by ID",
+        "description": "Customer owners can read only their own transactions.",
+        "responses": {
+          "200": {
+            "description": "Transaction found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or failed validation."
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          },
+          "404": {
+            "description": "The requested resource does not exist."
+          }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/anomaly": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAnomalyScore",
+        "summary": "Get the scoring status or completed result for a transaction",
+        "description": "Customer owners can see scores for their own transactions. Poll with backoff only while status is PENDING.",
+        "responses": {
+          "200": {
+            "description": "Scoring status. SCORED includes the model score, risk classification, model version, and scoring time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyScore"
+                },
+                "examples": {
+                  "pending": {
+                    "value": {
+                      "transaction_id": "1c07ab02-eaeb-4b67-a575-9aa6ec98a4dd",
+                      "status": "PENDING",
+                      "explanation": "FinGuard is waiting for the anomaly score."
+                    }
+                  },
+                  "scored": {
+                    "value": {
+                      "transaction_id": "1c07ab02-eaeb-4b67-a575-9aa6ec98a4dd",
+                      "status": "SCORED",
+                      "score": 0.22,
+                      "risk": "HIGH",
+                      "model_version": "example-model",
+                      "scored_at": "2026-01-01T10:00:10Z",
+                      "explanation": "Unusual activity detected. Review this transaction."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or failed validation."
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token."
+          },
+          "403": {
+            "description": "The authenticated role cannot perform this operation."
+          },
+          "404": {
+            "description": "Transaction does not exist in the caller’s scope."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "registerOwner",
+        "summary": "Create a customer workspace",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Customer owner created. Sign in to obtain a token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email or password."
+          },
+          "409": {
+            "description": "Registration conflicts with an existing account."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{id}/bank-number": {
+      "put": {
+        "operationId": "linkBankAccountNumber",
+        "summary": "Link a full bank account number to an existing legacy account",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankNumber"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account linked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid bank account number."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "404": {
+            "description": "Account is outside the caller’s workspace or does not exist."
+          },
+          "409": {
+            "description": "A bank number is already assigned or in use."
+          }
+        }
+      }
+    },
+    "/api/v1/statements/preview": {
+      "post": {
+        "operationId": "previewBankStatement",
+        "summary": "Extract a reviewable transaction draft with local Ollama",
+        "description": "Accepts unlocked, text-based PDFs up to 8 MB, 12 pages and 18,000 extracted characters. Review the results before import.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft of the uploaded statement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementPreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "413": {
+            "description": "The file exceeds the upload limit."
+          },
+          "422": {
+            "description": "The PDF or extracted rows could not be read."
+          },
+          "429": {
+            "description": "Local Ollama is handling another statement."
+          },
+          "503": {
+            "description": "Local Ollama is unavailable or timed out."
+          }
+        }
+      }
+    },
+    "/api/v1/statements/import": {
+      "post": {
+        "operationId": "importBankStatement",
+        "summary": "Import confirmed rows and queue anomaly scoring",
+        "description": "Finds or creates the bank account in the signed-in workspace and skips duplicate import rows.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmStatement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid account number, date, amount, currency or direction."
+          },
+          "401": {
+            "description": "Authentication required."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Login": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "integration@example.test"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "maxLength": 72,
+            "description": "At most 72 UTF-8 bytes."
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresIn"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expiresIn": {
+            "type": "integer",
+            "example": 900,
+            "description": "Token lifetime in seconds."
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "roles"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADMIN",
+                "OWNER"
+              ]
+            }
+          }
+        }
+      },
+      "CreateAccount": {
+        "type": "object",
+        "properties": {
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Defaults to the signed-in user. Only a platform admin can specify another user."
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,34}$",
+            "example": "000123456789",
+            "description": "Full bank account number, including any leading zeros."
+          }
+        },
+        "required": [
+          "bankAccountNumber"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Internal FinGuard UUID for API references."
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,34}$",
+            "example": "000123456789",
+            "description": "Full bank account number, including any leading zeros.",
+            "nullable": true
+          }
+        }
+      },
+      "TransactionInput": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "occurredAt"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "multipleOf": 0.01,
+            "example": 450.25,
+            "description": "Decimal amount with up to 17 integer digits and two fractional digits."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "example": "INR",
+            "description": "Supported ISO 4217 currency code."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Transaction time at or before the current time."
+          },
+          "beneficiaryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9 .,_-]*$",
+            "example": "Mumbai"
+          }
+        }
+      },
+      "SubmitTransaction": {
+        "type": "object",
+        "required": [
+          "transaction"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/TransactionInput"
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,34}$",
+            "example": "000123456789",
+            "description": "Full bank account number, including any leading zeros."
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "bankAccountNumber"
+            ]
+          },
+          {
+            "required": [
+              "accountId"
+            ]
+          }
+        ]
+      },
+      "Transaction": {
+        "type": "object",
+        "required": [
+          "id",
+          "accountId",
+          "amount",
+          "currency",
+          "occurredAt",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "multipleOf": 0.01,
+            "example": 450.25,
+            "description": "Decimal amount with up to 17 integer digits and two fractional digits."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "example": "INR",
+            "description": "Supported ISO 4217 currency code."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Transaction time at or before the current time."
+          },
+          "beneficiaryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9 .,_-]*$",
+            "example": "Mumbai"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECORDED",
+              "VOIDED"
+            ]
+          },
+          "statementDescription": {
+            "type": "string",
+            "maxLength": 240,
+            "nullable": true
+          },
+          "statementReference": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          },
+          "statementDirection": {
+            "type": "string",
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "AnomalyScore": {
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "status",
+          "explanation"
+        ],
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "number",
+            "format": "double",
+            "description": "Present when status is SCORED. Higher values indicate more unusual activity. The raw model score is not a probability."
+          },
+          "risk": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "NORMAL"
+            ],
+            "description": "Present when status is SCORED."
+          },
+          "model_version": {
+            "type": "string",
+            "description": "Present when status is SCORED."
+          },
+          "scored_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Present when status is SCORED."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SCORED",
+              "VOIDED"
+            ]
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      },
+      "Registration": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "integration@example.test"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 72,
+            "description": "At most 72 UTF-8 bytes."
+          }
+        }
+      },
+      "TransactionPage": {
+        "type": "object",
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "BankNumber": {
+        "type": "object",
+        "required": [
+          "bankAccountNumber"
+        ],
+        "properties": {
+          "bankAccountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,34}$",
+            "example": "000123456789",
+            "description": "Full bank account number, including any leading zeros."
+          }
+        }
+      },
+      "StatementRow": {
+        "type": "object",
+        "required": [
+          "date",
+          "amount",
+          "currency",
+          "direction"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-01-01"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]{1,17}(\\.[0-9]{1,2})?$",
+            "example": "450.25",
+            "description": "Positive decimal amount. Using a string preserves precision."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "example": "INR"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 240,
+            "nullable": true
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          }
+        }
+      },
+      "StatementPreview": {
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "properties": {
+          "bankAccountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,34}$",
+            "example": "000123456789",
+            "description": "Full bank account number, including any leading zeros.",
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 150,
+            "items": {
+              "$ref": "#/components/schemas/StatementRow"
+            }
+          }
+        }
+      },
+      "ConfirmStatement": {
+        "type": "object",
+        "required": [
+          "bankAccountNumber",
+          "rows"
+        ],
+        "properties": {
+          "bankAccountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,34}$",
+            "example": "000123456789",
+            "description": "Full bank account number, including any leading zeros."
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 150,
+            "items": {
+              "$ref": "#/components/schemas/StatementRow"
+            }
+          }
+        }
+      },
+      "StatementImportResult": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "imported",
+          "duplicates",
+          "transactionIds"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transactionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: finguard-prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true
+
+# What this does: Registers Prometheus as a Grafana data source.
+# How it works: Provisioning assigns a stable data-source ID and points Grafana to the Prometheus service URL.
+
+# Why this file is needed: Grafana needs a configured connection to the metrics service.
+
+# Beginner explanation: This file tells Grafana where Prometheus is, so dashboard charts can fetch their numbers.

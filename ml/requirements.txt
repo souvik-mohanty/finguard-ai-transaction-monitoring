@@ -1,0 +1,15 @@
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.6.1
+skl2onnx==1.20.0
+protobuf==5.29.6
+onnx==1.18.0
+onnxruntime==1.22.0
+pytest==8.4.0
+
+# What this does: Specifies the Python dependencies for training and evaluation.
+# How it works: Pinned packages provide numerical processing, model training, ONNX conversion and runtime verification, and pytest.
+
+# Why this file is needed: Training and its tests need a reproducible Python library environment.
+
+# Beginner explanation: pip reads this list to install the tools used to build, check and export the model.

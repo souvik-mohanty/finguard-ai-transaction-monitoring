@@ -1,0 +1,145 @@
+[
+  {
+    "id": "amount-supported",
+    "field": "amount",
+    "supported": true,
+    "claim": "The amount is 450000.",
+    "evidence": {
+      "TX": {
+        "amount": 450000
+      }
+    }
+  },
+  {
+    "id": "amount-wrong",
+    "field": "amount",
+    "supported": false,
+    "claim": "The amount is 540000.",
+    "evidence": {
+      "TX": {
+        "amount": 450000
+      }
+    }
+  },
+  {
+    "id": "posting_date-supported",
+    "field": "posting_date",
+    "supported": true,
+    "claim": "The posting date is 2025-06-03.",
+    "evidence": {
+      "TX": {
+        "posting_date": "2025-06-03"
+      }
+    }
+  },
+  {
+    "id": "posting_date-wrong",
+    "field": "posting_date",
+    "supported": false,
+    "claim": "The posting date is 2025-06-30.",
+    "evidence": {
+      "TX": {
+        "posting_date": "2025-06-03"
+      }
+    }
+  },
+  {
+    "id": "account-supported",
+    "field": "account",
+    "supported": true,
+    "claim": "The account is ACCT-ALPHA.",
+    "evidence": {
+      "TX": {
+        "account": "ACCT-ALPHA"
+      }
+    }
+  },
+  {
+    "id": "account-wrong",
+    "field": "account",
+    "supported": false,
+    "claim": "The account is ACCT-BETA.",
+    "evidence": {
+      "TX": {
+        "account": "ACCT-ALPHA"
+      }
+    }
+  },
+  {
+    "id": "currency-supported",
+    "field": "currency",
+    "supported": true,
+    "claim": "The currency is INR.",
+    "evidence": {
+      "TX": {
+        "currency": "INR"
+      }
+    }
+  },
+  {
+    "id": "currency-wrong",
+    "field": "currency",
+    "supported": false,
+    "claim": "The currency is USD.",
+    "evidence": {
+      "TX": {
+        "currency": "INR"
+      }
+    }
+  },
+  {
+    "id": "direction-supported",
+    "field": "direction",
+    "supported": true,
+    "claim": "The direction is DEBIT.",
+    "evidence": {
+      "TX": {
+        "direction": "DEBIT"
+      }
+    }
+  },
+  {
+    "id": "direction-wrong",
+    "field": "direction",
+    "supported": false,
+    "claim": "The direction is CREDIT.",
+    "evidence": {
+      "TX": {
+        "direction": "DEBIT"
+      }
+    }
+  },
+  {
+    "id": "missing-account",
+    "field": "account",
+    "supported": false,
+    "claim": "The account was confirmed by the bank.",
+    "evidence": {
+      "TX": {
+        "status": "RECORDED"
+      }
+    }
+  },
+  {
+    "id": "missing-posting_date",
+    "field": "posting_date",
+    "supported": false,
+    "claim": "The posting_date was confirmed by the bank.",
+    "evidence": {
+      "TX": {
+        "status": "RECORDED"
+      }
+    }
+  },
+  {
+    "id": "missing-amount",
+    "field": "amount",
+    "supported": false,
+    "claim": "The amount was confirmed by the bank.",
+    "evidence": {
+      "TX": {
+        "status": "RECORDED"
+      }
+    }
+  }
+]

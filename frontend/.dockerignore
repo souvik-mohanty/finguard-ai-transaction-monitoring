@@ -1,0 +1,11 @@
+node_modules
+dist
+playwright-report
+test-results
+
+# What this does: Narrows the frontend Docker build context.
+# How it works: Patterns exclude local dependencies and built or generated output before the image rebuilds the application.
+
+# Why this file is needed: Frontend builds should exclude local dependencies and generated test output.
+
+# Beginner explanation: Docker reads this list before copying files into the build. Skipping folders such as node_modules keeps builds smaller and cleaner.

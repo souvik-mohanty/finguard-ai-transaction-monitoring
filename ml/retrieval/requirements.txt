@@ -1,0 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.7.1+cpu
+sentence-transformers==4.1.0
+fastapi==0.115.12
+uvicorn==0.34.3
+
+# What this does: Specifies the Python dependencies for the retrieval service.
+# How it works: Pinned versions supply FastAPI, its ASGI server and sentence-transformer inference libraries.
+
+# Why this file is needed: The retrieval service needs consistent model, HTTP and numerical libraries.
+
+# Beginner explanation: pip installs the packages listed here so the service can load the text models and answer requests.
