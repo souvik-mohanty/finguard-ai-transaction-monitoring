@@ -2,6 +2,34 @@
 
 FinGuard is a financial transaction monitoring and review workspace. It scores transactions with a Python-trained Isolation Forest running in Java ONNX Runtime, retrieves supporting policy and account evidence, and records decisions made by platform admins.
 
+## Quick start with Docker Compose
+
+Install Docker with Compose v2. Create `.env` from `.env.example`, set local database and bootstrap credentials, and generate a Base64-encoded JWT signing key from at least 32 random bytes. For example, in PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+$key = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($key)
+$rng.Dispose()
+[Convert]::ToBase64String($key)
+```
+
+Put the generated key in `JWT_SECRET`. Set `DB_PASSWORD` and a bootstrap `ADMIN_PASSWORD` of at least 12 characters. The first build trains and validates the ONNX model. The retrieval service downloads its model weights on first startup.
+
+```shell
+docker compose up --build -d
+docker compose ps
+```
+
+Open `http://localhost:5173` and sign in with the administrator credentials from `.env`. PostgreSQL with pgvector stores transactions, scores, cases, and background jobs. Flyway creates the schema at startup.
+
+Check API health at `http://localhost:8081/actuator/health` and view structured backend logs with `docker compose logs backend`. To opt in to Prometheus and Grafana, set `GRAFANA_PASSWORD` and run `docker compose --profile monitoring up -d`. Their local ports are 9090 and 3000. Run `docker compose down` to stop the demo and preserve the database volume. If monitoring is active, use `docker compose --profile monitoring down`.
+
+For hosted Investigator and Critic output set `CHAT_PROVIDER=openai`, `LLM_ALLOW_REMOTE=true`, `LLM_API_KEY`, and `LLM_MODEL` before starting the backend. Remote chat requires an HTTPS base URL. The default evidence-only mode gathers evidence and opens a manual review without chat. Set `INVESTIGATION_POLICY_SCOPE` to the exact policy scope approved for an investigation deployment. See [LLM security](docs/llm-security.md) for the model data contract and deployment controls. Remove the bootstrap password from subsequent runtime configuration after provisioning the administrator.
+
+For native demos, see the [Windows launcher guide](docs/windows-launcher.md).
+
 ## Import a bank statement
 
 1. Sign in to your workspace, open **Transactions**, and select **Upload statement**.
@@ -13,7 +41,7 @@ The upload accepts up to 8 MB, 12 pages, and 18,000 characters of extracted text
 
 To keep new imports with an existing legacy account, open **Record transaction**, select the legacy account, enter its bank account number, and choose **Link bank number** before importing. Imports skip matches on date, amount, currency, direction, description, and reference. Manual entries and revised extraction values can require reconciliation.
 
-The native launcher uses its built-in Ollama runtime for statement extraction. For Docker, set `STATEMENT_OLLAMA_URL` to a container-reachable local Ollama address. The default Docker Desktop address is `http://host.docker.internal:11434`. The model name can be set with `STATEMENT_OLLAMA_MODEL`.
+For statement extraction, start Ollama on the host and pull the model with `ollama pull qwen2.5:3b`. Set `STATEMENT_OLLAMA_URL` to a container-reachable local Ollama address. The default Docker Desktop address is `http://host.docker.internal:11434`. The model name can be set with `STATEMENT_OLLAMA_MODEL`.
 
 ## Integrate with FinGuard
 
@@ -41,62 +69,6 @@ Example submission body with a sample bank account number:
 Customer owners can create accounts, submit transactions, and read scores in their workspace. Platform admins retain access to operational tools and case reviews. Existing auditor logins are disabled and historical case records retain their actor IDs. Submit from your platform's server and store credentials there. If a submission times out before returning a response, reconcile it before resending because each successful POST creates a new transaction.
 
 For integrations outside this machine, use a reachable HTTPS deployment and import its `/api/openapi.json` URL. The Windows launcher binds locally. If using a reverse proxy, route `/api/` to FinGuard and leave the local demo credential panel disabled. An external browser app can call FinGuard through its own server.
-
-## Run on this Windows machine
-
-From `D:\Project\FinGuard Ai`, run:
-
-```powershell
-.\run.cmd
-```
-
-The launcher starts PostgreSQL with pgvector, PDF retrieval, Ollama with `qwen2.5:3b`, Spring Boot, the React dashboard, Prometheus, and Grafana. Open `http://127.0.0.1:5173`. Use `admin@example.test` and the generated `password` in `.runtime/credentials.json`. Grafana uses `admin` and the `grafanaPassword` in that file.
-
-Use `.\run.cmd start -LocalDatabase -Chat fixture` for the deterministic interview demo, even when a Neon profile is present. Use `-Chat none` for evidence-only mode. Stop an existing stack before changing these options. Fixture mode uses a scripted local provider and can simulate a transient provider failure for a synthetic test amount.
-
-`run.cmd status` checks local processes. `run.cmd stop` stops them while preserving records and models. Runtime tools, caches, service logs, databases, and Ollama weights are under `.runtime` on D:. The ONNX artifact is under `models`. Keep the D-drive runtime folder with this checkout. The launcher uses Windows runtime tools provisioned in that folder and does not require a running Docker engine.
-
-## Neon PostgreSQL
-
-When `.runtime/neon.json` exists, the Windows launcher uses that database profile and skips the local PostgreSQL service. The ignored profile contains `host` (the direct Neon endpoint), `database`, `username`, `password`, and `schema` set to `finguard`. The connection requires TLS and channel binding. Flyway manages the dedicated `finguard` schema and enables pgvector there when the extension is absent. The local PostgreSQL files remain available if you move the profile out of `.runtime` and restart.
-
-The native Windows login page displays the local Admin credentials. The password is stored in `.runtime/credentials.json`.
-The credential panel is disabled in the Docker Compose setup.
-
-## Optional Redis connection
-
-Set `REDIS_URL` to a TLS Redis URL that begins with `rediss://`. The Windows
-launcher also reads the URL from `.runtime/redis.url` if the environment
-variable is unset. Keep that file private. For Docker Compose, set the
-variable in the shell or the local `.env` file before starting the backend.
-
-After startup, `http://127.0.0.1:8081/actuator/health/redis` reports whether
-the configured Redis server answers a ping. PostgreSQL continues to store
-transactions, scores, and investigations.
-
-## Run with Docker Compose
-
-Install Docker with Compose v2. Create `.env` from `.env.example`, set local database and bootstrap credentials, and generate a Base64-encoded JWT signing key from at least 32 random bytes. For example, in PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-$key = New-Object byte[] 32
-$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($key)
-$rng.Dispose()
-[Convert]::ToBase64String($key)
-```
-
-Put the generated key in `JWT_SECRET`. Set `DB_PASSWORD` and a bootstrap `ADMIN_PASSWORD` of at least 12 characters. The first build trains and validates the ONNX model. The retrieval service downloads its model weights on first startup.
-
-```shell
-docker compose up --build -d
-docker compose ps
-```
-
-Open `http://localhost:5173`. API health is at `http://localhost:8081/actuator/health`. To start Prometheus and Grafana, set `GRAFANA_PASSWORD` and run `docker compose --profile monitoring up -d`. Local dashboards run on ports 9090 and 3000 respectively. PostgreSQL stores the scoring and case creation jobs. Published ports bind to loopback.
-
-For hosted Investigator and Critic output set `CHAT_PROVIDER=openai`, `LLM_ALLOW_REMOTE=true`, `LLM_API_KEY`, and `LLM_MODEL` before starting the backend. Remote chat requires an HTTPS base URL. The default evidence-only mode gathers evidence and opens a manual review without chat. Set `INVESTIGATION_POLICY_SCOPE` to the exact policy scope approved for an investigation deployment. See [LLM security](docs/llm-security.md) for the model data contract and deployment controls. Remove the bootstrap password from subsequent runtime configuration after provisioning the administrator.
 
 ## Try the workflow
 
@@ -157,7 +129,7 @@ npm run test:e2e
 
 Use Python 3.12 and Node 22 for these commands. Run `python scripts/demo.py` with the bootstrap credentials to seed a transaction history and an unusual transfer. Run Playwright against the active stack, with `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the test environment. Set `FINGUARD_URL` when testing a different URL. Set `EXPECT_STATEMENT_OLLAMA=1` to include the PDF extraction test against local Ollama. The Compose integration job in GitHub Actions uses local-only credentials and a chat fixture to exercise citation rejection, semantic rejection, and bounded revision without calling an external provider.
 
-Run `evaluate.cmd` with the native local PostgreSQL and Ollama stack active to regenerate the equal-alert anomaly benchmark, retrieval comparison, and grounding results. See the [evaluation guide](docs/evaluation.md).
+Run `evaluate.cmd` with the native local PostgreSQL and Ollama stack active to regenerate the equal-alert anomaly benchmark, retrieval comparison, and grounding results. Vector retrieval is the app default. The benchmark also exercises explicit reranking. See the [evaluation guide](docs/evaluation.md).
 
 - `models/metadata.json` reports synthetic holdout precision, recall, F1, average precision, confusion matrices, rule baseline, and Python/ONNX parity.
 - `python ml/benchmark_card.py path/to/creditcard.csv` evaluates the optional labelled card benchmark with separate training, validation, and test subsets. The dataset is supplied separately.

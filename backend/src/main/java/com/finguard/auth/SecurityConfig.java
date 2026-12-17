@@ -59,7 +59,7 @@ class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/redis", "/actuator/prometheus").permitAll()
+                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/prometheus").permitAll()
                 // API clients can discover the contract before authenticating.
                 .requestMatchers(HttpMethod.GET, "/api/openapi.json").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register").permitAll()

@@ -2,7 +2,7 @@
 
 ## Reproduce the release evaluation
 
-With the native local PostgreSQL and Ollama stack running (`run.cmd start -LocalDatabase`), run `evaluate.cmd`. The evaluation writes [evaluation-results.json](evaluation-results.json) with per-run metrics, scored examples, corpus and prompt hashes, the ONNX artifact hash and threshold, and the local Ollama model digest. It uses session-local PostgreSQL tables for anomaly replay and uploads fictional PDFs to dedicated evaluation scopes. The saved latency measurements are from a single local run with the three evaluation stages running concurrently.
+With the native local PostgreSQL and Ollama stack running (`run.cmd start`), run `evaluate.cmd`. The evaluation writes [evaluation-results.json](evaluation-results.json) with per-run metrics, scored examples, corpus and prompt hashes, the ONNX artifact hash and threshold, and the local Ollama model digest. It uses session-local PostgreSQL tables for anomaly replay and uploads fictional PDFs to dedicated evaluation scopes. The saved latency measurements are from a single local run with the three evaluation stages running concurrently.
 
 ### Anomaly replay at equal alert volume
 

@@ -48,13 +48,17 @@ test('indexes a two-page PDF and returns page-aware evidence in each retrieval m
   const id = (await upload.json()).id
   const download = await request.get('/api/v1/documents/' + id + '/pdf',{headers})
   expect(await download.body()).toEqual(content)
+  const search = {query:'connected beneficiary transfers',scope,asOf:'2025-01-01'}
+  const defaultResponse = await request.post('/api/v1/rag/search',{headers,data:search})
+  expect(defaultResponse.ok()).toBeTruthy()
+  const defaultPassages = await defaultResponse.json()
   for (const mode of ['keyword','vector','hybrid','rerank']) {
-    const response = await request.post('/api/v1/rag/search',{headers,data:{
-      query:'connected beneficiary transfers',mode,scope,asOf:'2025-01-01',
-    }})
+    const response = await request.post('/api/v1/rag/search',{headers,data:{...search,mode}})
     expect(response.ok()).toBeTruthy()
+    const passages = await response.json()
     // Verify the page metadata that makes a result usable as a citation.
-    expect((await response.json())[0]).toMatchObject({documentId:id,title,pageNumber:2})
+    expect(passages[0]).toMatchObject({documentId:id,title,pageNumber:2})
+    if (mode === 'vector') expect(defaultPassages).toEqual(passages)
   }
   const earlier = await request.post('/api/v1/rag/search',{headers,data:{
     query:'connected beneficiary transfers',mode:'keyword',scope,asOf:'2024-12-31',

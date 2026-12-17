@@ -1,7 +1,7 @@
 param(
     [ValidateSet('start', 'stop', 'status')]
     [string]$Action = 'start',
-    [switch]$LocalDatabase,
+    [switch]$Monitoring,
     [ValidateSet('ollama', 'none', 'fixture')]
     [string]$Chat = 'ollama'
 )
@@ -173,10 +173,6 @@ if (!(Test-Path -LiteralPath $credentialsPath)) {
         grafanaPassword = (New-Secret)
     }
 }
-$redisPath = Join-Path $runtime 'redis.url'
-if ([string]::IsNullOrWhiteSpace($env:REDIS_URL) -and (Test-Path -LiteralPath $redisPath)) {
-    $env:REDIS_URL = (Get-Content -LiteralPath $redisPath -Raw).Trim()
-}
 $credentials = Get-Content -LiteralPath $credentialsPath -Raw | ConvertFrom-Json
 # Remove legacy demo credentials from the private runtime profile.
 if ($credentials.PSObject.Properties['auditorEmail'] -or $credentials.PSObject.Properties['auditorPassword']) {
@@ -185,24 +181,9 @@ if ($credentials.PSObject.Properties['auditorEmail'] -or $credentials.PSObject.P
     Write-JsonFile $credentialsPath $credentials
 }
 $env:DB_PASSWORD = $credentials.databasePassword
-$neonPath = Join-Path $runtime 'neon.json'
-$useNeon = !$LocalDatabase -and (Test-Path -LiteralPath $neonPath)
-# The remote profile changes the database settings and bypasses local database startup.
-if ($useNeon) {
-    $neon = Get-Content -LiteralPath $neonPath -Raw | ConvertFrom-Json
-    if (!$neon.host -or !$neon.database -or !$neon.username -or !$neon.password -or $neon.schema -ne 'finguard') {
-        throw 'Invalid Neon profile in .runtime\neon.json.'
-    }
-    $env:DB_USERNAME = $neon.username
-    $env:DB_PASSWORD = $neon.password
-    $env:DB_JDBC_URL = "jdbc:postgresql://$($neon.host)/$($neon.database)?sslmode=require&channelBinding=require"
-    $env:SPRING_FLYWAY_DEFAULT_SCHEMA = 'finguard'
-    $env:DB_SCHEMA = 'finguard'
-} elseif ($LocalDatabase) {
-    $env:DB_JDBC_URL = 'jdbc:postgresql://127.0.0.1:55434/postgres'
-    $env:SPRING_FLYWAY_DEFAULT_SCHEMA = 'public'
-    $env:DB_SCHEMA = 'public'
-}
+$env:DB_JDBC_URL = 'jdbc:postgresql://127.0.0.1:55434/postgres'
+$env:SPRING_FLYWAY_DEFAULT_SCHEMA = 'public'
+$env:DB_SCHEMA = 'public'
 $env:JWT_SECRET = $credentials.jwtSecret
 $env:ADMIN_EMAIL = $credentials.email
 $env:ADMIN_PASSWORD = $credentials.password
@@ -254,20 +235,18 @@ try {
         } finally { Pop-Location }
     }
 
-    if (!$useNeon) {
-        if (!(Test-Path -LiteralPath (Join-Path $pgdata 'PG_VERSION'))) {
-            $passwordFile = Join-Path $runtime 'initdb-password'
-            [IO.File]::WriteAllText($passwordFile, $env:DB_PASSWORD)
-            try {
-                Invoke-Checked (Join-Path $postgres 'initdb.exe') @('-D',$pgdata,'-U','finguard','-A','scram-sha-256',
-                    ('--pwfile=' + $passwordFile),'-E','UTF8')
-            } finally { Remove-Item -LiteralPath $passwordFile }
-        }
-        & $pgctl -D $pgdata status *> $null
-        if ($LASTEXITCODE) {
-            Invoke-Checked $pgctl @('-D',$pgdata,'-l',(Join-Path $logs 'postgres.log'),
-                '-o','-p 55434 -h 127.0.0.1','-w','start')
-        }
+    if (!(Test-Path -LiteralPath (Join-Path $pgdata 'PG_VERSION'))) {
+        $passwordFile = Join-Path $runtime 'initdb-password'
+        [IO.File]::WriteAllText($passwordFile, $env:DB_PASSWORD)
+        try {
+            Invoke-Checked (Join-Path $postgres 'initdb.exe') @('-D',$pgdata,'-U','finguard','-A','scram-sha-256',
+                ('--pwfile=' + $passwordFile),'-E','UTF8')
+        } finally { Remove-Item -LiteralPath $passwordFile }
+    }
+    & $pgctl -D $pgdata status *> $null
+    if ($LASTEXITCODE) {
+        Invoke-Checked $pgctl @('-D',$pgdata,'-l',(Join-Path $logs 'postgres.log'),
+            '-o','-p 55434 -h 127.0.0.1','-w','start')
     }
 
     Start-ServiceProcess 'retrieval' $retrievalPython @('-m','uvicorn','app:app','--app-dir',(Join-Path $project 'ml/retrieval'),
@@ -311,46 +290,47 @@ try {
     } while ([DateTime]::UtcNow -lt $deadline)
     if (!$login.accessToken) { throw 'Dashboard API proxy or bootstrap login did not become ready.' }
 
-    $prometheusHome = Get-ChildItem -LiteralPath $tools -Directory -Filter 'prometheus-*.windows-amd64' | Select-Object -First 1
-    $grafanaHome = Get-ChildItem -LiteralPath $tools -Directory -Filter 'grafana-*' | Select-Object -First 1
-    if (!$prometheusHome -or !$grafanaHome) {
-        throw 'Monitoring binaries are missing from .runtime\tools.'
-    }
-    $promConfig = Join-Path $runtime 'prometheus.yml'
-    (Get-Content -Raw (Join-Path $project 'infrastructure/prometheus.yml')).Replace('backend:8081','127.0.0.1:8081') |
-        Set-Content -LiteralPath $promConfig -Encoding ascii
-    Start-ServiceProcess 'prometheus' (Join-Path $prometheusHome.FullName 'prometheus.exe') @(
-        "--config.file=$promConfig","--storage.tsdb.path=$(Join-Path $runtime 'prometheus-data')",
-        '--web.listen-address=127.0.0.1:9090')
-    Wait-Service 'prometheus' 'http://127.0.0.1:9090/-/ready'
+    if ($Monitoring) {
+        $prometheusHome = Get-ChildItem -LiteralPath $tools -Directory -Filter 'prometheus-*.windows-amd64' | Select-Object -First 1
+        $grafanaHome = Get-ChildItem -LiteralPath $tools -Directory -Filter 'grafana-*' | Select-Object -First 1
+        if (!$prometheusHome -or !$grafanaHome) {
+            throw 'Monitoring binaries are missing from .runtime\tools.'
+        }
+        $promConfig = Join-Path $runtime 'prometheus.yml'
+        (Get-Content -Raw (Join-Path $project 'infrastructure/prometheus.yml')).Replace('backend:8081','127.0.0.1:8081') |
+            Set-Content -LiteralPath $promConfig -Encoding ascii
+        Start-ServiceProcess 'prometheus' (Join-Path $prometheusHome.FullName 'prometheus.exe') @(
+            "--config.file=$promConfig","--storage.tsdb.path=$(Join-Path $runtime 'prometheus-data')",
+            '--web.listen-address=127.0.0.1:9090')
+        Wait-Service 'prometheus' 'http://127.0.0.1:9090/-/ready'
 
-    $provision = Join-Path $runtime 'grafana-provisioning'
-    foreach ($sub in 'datasources','dashboards') {
-        [void][IO.Directory]::CreateDirectory((Join-Path $provision $sub))
-    }
-    (Get-Content -Raw (Join-Path $project 'infrastructure/grafana/provisioning/datasources/prometheus.yaml')).
-        Replace('http://prometheus:9090','http://127.0.0.1:9090') |
-        Set-Content -LiteralPath (Join-Path $provision 'datasources/prometheus.yaml') -Encoding ascii
-    $dashboards = (Join-Path $project 'infrastructure/grafana/dashboards').Replace('\','/')
-    (Get-Content -Raw (Join-Path $project 'infrastructure/grafana/provisioning/dashboards/dashboard.yaml')).
-        Replace('/opt/dashboards',("'$dashboards'")) |
-        Set-Content -LiteralPath (Join-Path $provision 'dashboards/dashboard.yaml') -Encoding ascii
+        $provision = Join-Path $runtime 'grafana-provisioning'
+        foreach ($sub in 'datasources','dashboards') {
+            [void][IO.Directory]::CreateDirectory((Join-Path $provision $sub))
+        }
+        (Get-Content -Raw (Join-Path $project 'infrastructure/grafana/provisioning/datasources/prometheus.yaml')).
+            Replace('http://prometheus:9090','http://127.0.0.1:9090') |
+            Set-Content -LiteralPath (Join-Path $provision 'datasources/prometheus.yaml') -Encoding ascii
+        $dashboards = (Join-Path $project 'infrastructure/grafana/dashboards').Replace('\','/')
+        (Get-Content -Raw (Join-Path $project 'infrastructure/grafana/provisioning/dashboards/dashboard.yaml')).
+            Replace('/opt/dashboards',("'$dashboards'")) |
+            Set-Content -LiteralPath (Join-Path $provision 'dashboards/dashboard.yaml') -Encoding ascii
 
-    $env:GF_PATHS_PROVISIONING = $provision
-    $env:GF_PATHS_DATA = Join-Path $runtime 'grafana-data'
-    $env:GF_PATHS_LOGS = Join-Path $logs 'grafana'
-    $env:GF_PATHS_PLUGINS = Join-Path $runtime 'grafana-plugins'
-    foreach ($path in @($env:GF_PATHS_DATA,$env:GF_PATHS_LOGS,$env:GF_PATHS_PLUGINS)) {
-        [void][IO.Directory]::CreateDirectory($path)
+        $env:GF_PATHS_PROVISIONING = $provision
+        $env:GF_PATHS_DATA = Join-Path $runtime 'grafana-data'
+        $env:GF_PATHS_LOGS = Join-Path $logs 'grafana'
+        $env:GF_PATHS_PLUGINS = Join-Path $runtime 'grafana-plugins'
+        foreach ($path in @($env:GF_PATHS_DATA,$env:GF_PATHS_LOGS,$env:GF_PATHS_PLUGINS)) {
+            [void][IO.Directory]::CreateDirectory($path)
+        }
+        $env:GF_SERVER_HTTP_ADDR = '127.0.0.1'
+        $env:GF_SECURITY_ADMIN_PASSWORD = $credentials.grafanaPassword
+        Start-ServiceProcess 'grafana' (Join-Path $grafanaHome.FullName 'bin/grafana.exe') @(
+            'server','--homepath',$grafanaHome.FullName) $grafanaHome.FullName
+        Wait-Service 'grafana' 'http://127.0.0.1:3000/api/health'
     }
-    $env:GF_SERVER_HTTP_ADDR = '127.0.0.1'
-    $env:GF_SECURITY_ADMIN_PASSWORD = $credentials.grafanaPassword
-    Start-ServiceProcess 'grafana' (Join-Path $grafanaHome.FullName 'bin/grafana.exe') @(
-        'server','--homepath',$grafanaHome.FullName) $grafanaHome.FullName
-    Wait-Service 'grafana' 'http://127.0.0.1:3000/api/health'
     Write-Host "FinGuard is ready at $baseUrl"
-    if ($useNeon) { Write-Host "Database: Neon PostgreSQL ($($neon.database), schema finguard)" }
-    Write-Host 'Monitoring: Grafana http://127.0.0.1:3000 and Prometheus http://127.0.0.1:9090'
+    if ($Monitoring) { Write-Host 'Monitoring: Grafana http://127.0.0.1:3000 and Prometheus http://127.0.0.1:9090' }
     Write-Host "Admin login: $($credentials.email)"
     Write-Host 'Generated password: see .runtime\credentials.json'
     Write-Host 'Use run.cmd stop to stop the project.'
@@ -380,7 +360,7 @@ try {
 # environment variables, starts the stack in dependency
 # order, checks service health and records child process
 # identities. It can use the native PostgreSQL database
-# or the Neon profile and can select different chat
+# and can select different chat
 # modes.
 #
 # Design reasoning and trade-offs

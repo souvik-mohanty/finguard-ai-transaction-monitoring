@@ -63,6 +63,9 @@ management:
   server:
     port: ${MANAGEMENT_PORT:8081}
 logging:
+  structured:
+    format:
+      console: logstash
   level:
     org.springframework.ai.retry.autoconfigure.SpringAiRetryAutoConfiguration: "OFF"
 finguard:
@@ -81,4 +84,4 @@ finguard:
 
 # Why this file is needed: The backend needs centrally managed settings for its database, broker, models and metrics.
 
-# Beginner explanation: Spring Boot reads these settings when it starts. Environment variables can supply connection details so the same app can use a local database or Neon.
+# Beginner explanation: Spring Boot reads these settings when it starts. Environment variables can supply connection details so the same app can connect to the configured PostgreSQL instance.

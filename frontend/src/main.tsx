@@ -472,7 +472,7 @@ function Documents() {
       event.preventDefault(); const form = data(event)
       run(async () => setHits((await api.post<Passage[]>('/rag/search',{query:form.query,mode:form.mode})).data))
     }}><label>Query<input name="query" required maxLength={2000} /></label><label>Retrieval<select name="mode">
-      <option value="rerank">Hybrid + reranking</option><option value="hybrid">Hybrid</option><option value="vector">Semantic</option><option value="keyword">Keyword</option>
+      <option value="vector">Semantic</option><option value="hybrid">Hybrid</option><option value="keyword">Keyword</option>
     </select></label><button className="primary" disabled={busy}><Search size={16}/>Search</button></form>
     {hits && <Passages passages={hits}/>}</section>
     {user.roles.includes('ADMIN') && <section className="panel form-panel"><h2>Index a PDF</h2>

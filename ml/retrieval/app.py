@@ -1,5 +1,6 @@
 """Internal semantic retrieval models. The HTTP API is private to Compose."""
 from contextlib import asynccontextmanager
+from threading import Lock
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
@@ -10,7 +11,8 @@ from sentence_transformers import CrossEncoder, SentenceTransformer
 async def load_models(app):
     # Load the embedding model once so requests can reuse it.
     app.state.encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")
-    app.state.reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2", device="cpu", max_length=512)
+    app.state.reranker = None
+    app.state.reranker_lock = Lock()
     yield
 
 
@@ -38,6 +40,10 @@ def embed(request: TextBatch):
 @app.post("/rerank")
 # Reranking compares each candidate jointly with the query.
 def rerank(request: Candidates):
+    # Load the benchmark model only on the first explicit reranking request.
+    with app.state.reranker_lock:
+        if app.state.reranker is None:
+            app.state.reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2", device="cpu", max_length=512)
     return app.state.reranker.predict([(request.query, text) for text in request.texts]).tolist()
 
 # TECHNICAL OVERVIEW

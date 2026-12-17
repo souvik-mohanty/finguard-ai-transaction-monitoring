@@ -125,7 +125,7 @@ class InvestigationWorker {
         if (!beneficiaryActivity.isEmpty()) transaction.put("beneficiary_activity_prior_30_days", beneficiaryActivity);
         LocalDate transactionDate = occurredAt.atOffset(java.time.ZoneOffset.UTC).toLocalDate();
         List<EvidenceService.Passage> passages = policyScope == null ? List.of() : evidence.search("unusual transfer amount rapid transactions account relationships auditor review",
-            4, "rerank", policyScope, transactionDate);
+            4, EvidenceService.DEFAULT_MODE, policyScope, transactionDate);
         var observed = new Draft("Anomaly score recorded. Review the transaction and available evidence.",
             List.of(new Finding("The scoring model assigned risk " + transaction.get("risk") + ".",
                 List.of(job.transactionId().toString()))));

@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class EvidenceService {
+    public static final String DEFAULT_MODE = "vector";
     public record Passage(UUID id, UUID documentId, String title, String version, String scope,
                           String sourceUrl, int pageNumber, String content) {}
     private record Chunk(int page, int index, String text) {}

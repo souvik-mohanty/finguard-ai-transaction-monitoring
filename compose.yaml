@@ -31,7 +31,6 @@ services:
       retrieval: {condition: service_healthy}
     environment:
       DB_HOST: postgres
-      REDIS_URL:
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
       RETRIEVAL_URL: http://retrieval:8090
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
@@ -75,4 +74,4 @@ volumes:
 
 # Why this file is needed: Deployment needs one definition of the services, their startup dependencies and their storage.
 
-# Beginner explanation: Docker Compose reads this file to start the database, broker, models, backend, website and optional monitoring tools in the right arrangement.
+# Beginner explanation: Docker Compose reads this file to start the database, models, backend, website and optional monitoring tools in the right arrangement.

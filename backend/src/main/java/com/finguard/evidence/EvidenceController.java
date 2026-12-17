@@ -65,7 +65,7 @@ class EvidenceController {
     List<EvidenceService.Passage> search(@Valid @RequestBody Query request) {
         // Constrain search with the query, requested mode and scope before asking for passages.
         return evidence.search(request.query(), request.limit() == null ? 5 : request.limit(),
-            request.mode() == null ? "rerank" : request.mode(), request.scope(),
+            request.mode() == null ? EvidenceService.DEFAULT_MODE : request.mode(), request.scope(),
             request.asOf() == null ? LocalDate.now(ZoneOffset.UTC) : request.asOf());
     }
 
