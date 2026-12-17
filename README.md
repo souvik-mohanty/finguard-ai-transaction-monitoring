@@ -2,6 +2,40 @@
 
 FinGuard is a financial transaction monitoring and review workspace. It scores transactions with a Python-trained Isolation Forest running in Java ONNX Runtime, retrieves supporting policy and account evidence, and records decisions made by platform admins.
 
+## How FinGuard works
+
+```mermaid
+flowchart TD
+    manual["Manual entry in React or submission through the REST API"]
+    pdf["Customer uploads a bank statement PDF"]
+    draft["PDFBox extracts text and local Ollama drafts transaction rows"]
+    confirm["Customer reviews and confirms the rows"]
+    intake["Spring Boot validates the request and checks account ownership"]
+    queue[("PostgreSQL commits the transaction and its scoring job together")]
+    scorer["Java worker builds transaction features and scores with ONNX Runtime"]
+    result[("PostgreSQL saves the score and risk label")]
+    owner["Customer views scores in their workspace"]
+    casejob["PostgreSQL job opens an investigation"]
+    evidence["Investigation worker gathers prior activity and account links"]
+    policies[("PostgreSQL + pgvector searches applicable policy passages")]
+    chat["Optional investigator drafts findings and critic checks citations"]
+    report["Case report with evidence for human review"]
+    admin["Platform admin reviews the case and records a decision"]
+    audit[("PostgreSQL saves the decision and audit history")]
+
+    manual --> intake
+    pdf --> draft --> confirm --> intake
+    intake --> queue --> scorer --> result
+    result --> owner
+    result -->|High risk| casejob --> evidence
+    policies -->|Configured policy scope| evidence
+    evidence -->|Chat enabled| chat --> report
+    evidence -->|Evidence-only mode| report
+    report --> admin --> audit
+```
+
+Scoring runs in the background. The customer sees **Pending** until the score is ready. PostgreSQL also stores case creation jobs and retries, so the transaction and review workflow can run with a single database. See the [architecture notes](docs/architecture.md) for queue recovery and evidence selection.
+
 ## Quick start with Docker Compose
 
 Install Docker with Compose v2. Create `.env` from `.env.example`, set local database and bootstrap credentials, and generate a Base64-encoded JWT signing key from at least 32 random bytes. For example, in PowerShell:
@@ -130,6 +164,8 @@ npm run test:e2e
 Use Python 3.12 and Node 22 for these commands. Run `python scripts/demo.py` with the bootstrap credentials to seed a transaction history and an unusual transfer. Run Playwright against the active stack, with `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the test environment. Set `FINGUARD_URL` when testing a different URL. Set `EXPECT_STATEMENT_OLLAMA=1` to include the PDF extraction test against local Ollama. The Compose integration job in GitHub Actions uses local-only credentials and a chat fixture to exercise citation rejection, semantic rejection, and bounded revision without calling an external provider.
 
 Run `evaluate.cmd` with the native local PostgreSQL and Ollama stack active to regenerate the equal-alert anomaly benchmark, retrieval comparison, and grounding results. Vector retrieval is the app default. The benchmark also exercises explicit reranking. See the [evaluation guide](docs/evaluation.md).
+
+In the saved fictional evaluation, the deployed ONNX forest reached **0.335 F1** versus **0.286** for the fixed rule at **71 alerts each**. Vector search ranked the correct policy page first on **7 of 8** answerable queries at **30 ms** mean latency. Reranking reached **8 of 8** at **185 ms**. The [saved results](docs/evaluation-results.json) include scored examples, per-query results, and model versions.
 
 - `models/metadata.json` reports synthetic holdout precision, recall, F1, average precision, confusion matrices, rule baseline, and Python/ONNX parity.
 - `python ml/benchmark_card.py path/to/creditcard.csv` evaluates the optional labelled card benchmark with separate training, validation, and test subsets. The dataset is supplied separately.
