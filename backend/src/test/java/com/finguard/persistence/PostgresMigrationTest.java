@@ -21,8 +21,11 @@ class PostgresMigrationTest {
     void appliesMigrationsAndEnforcesTransferConstraints() throws SQLException {
         var flyway = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(),
             postgres.getPassword()).load();
-        // Apply the real migrations before evaluating database constraints.
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(3);
+        // A fresh database must apply every discovered migration before constraints are checked.
+        int pendingMigrations = flyway.info().pending().length;
+        assertThat(pendingMigrations).isPositive();
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(pendingMigrations);
+        assertThat(flyway.info().pending()).isEmpty();
 
         try (var connection = DriverManager.getConnection(
                 postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
